@@ -22,6 +22,18 @@ module ApplicationHelper
   # An agent's reply as HTML: paragraphs and line breaks, plus the **bold** a
   # model reaches for even when asked for plain text.
   def agent_reply(text)
-    simple_format(h(text).gsub(/\*\*(.+?)\*\*/, '<strong>\1</strong>'), {}, sanitize: false)
+    simple_format(agent_inline(text), {}, sanitize: false)
+  end
+
+  # A line of agent-written text as safe HTML: escaped, with **bold** kept
+  # and issue numbers such as #14 turned into links to the issue.
+  def agent_inline(text)
+    h(text.to_s).gsub(/\*\*(.+?)\*\*/, '<strong>\1</strong>')
+                .gsub(/(?<![\w&])#(\d+)\b/) { link_to("##{$1}", issue_path($1)) }.html_safe
+  end
+
+  # A number as a share of the largest in its series, for a bar's width.
+  def bar_width(value, max)
+    max.to_f.positive? ? (value.to_f / max.to_f * 100).clamp(0, 100).round(1) : 0
   end
 end

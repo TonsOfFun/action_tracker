@@ -8,7 +8,12 @@ class Assistant
   SLUG = ENV.fetch("TRACKER_AGENT", "issue-agent")
   ISSUE_TOOLS = %w[find_issues search_issues get_issue].freeze
 
-  Turn = Struct.new(:role, :content, :tools, keyword_init: true)
+  # The dashboard's Generative UI capability: one tool, render_ui, whose
+  # arguments are the interface to draw.
+  UI_TOOL = "render_ui"
+  UI_BLOCK_TYPES = %w[stat stats table list card callout progress chart choices code].freeze
+
+  Turn = Struct.new(:role, :content, :tools, :blocks, keyword_init: true)
 
   class << self
     # The agent named TRACKER_AGENT (default "issue-agent", what the dashboard
@@ -45,8 +50,10 @@ class Assistant
 
       chat_runs(agent).select { |run| run.input_params["context_id"].to_i == id.to_i }.flat_map do |run|
         answer = run.output.presence || run.error_message.presence
-        [ Turn.new(role: "user", content: run.input_prompt, tools: []),
-          (Turn.new(role: "assistant", content: answer, tools: tools_called(run)) if answer) ].compact
+        blocks = ui_blocks(run)
+        # A reply can be interface alone: a model sometimes draws and stops.
+        [ Turn.new(role: "user", content: run.input_prompt, tools: [], blocks: []),
+          (Turn.new(role: "assistant", content: answer, tools: tools_called(run) - [ UI_TOOL ], blocks: blocks) if answer || blocks.any?) ].compact
       end
     end
 
@@ -54,6 +61,21 @@ class Assistant
     def chat_runs(agent)
       agent.agent_runs.where(status: %i[complete failed]).order(:id)
         .select { |run| run.input_params.to_h["context_id"].present? }
+    end
+
+    # The interface an answer asked for, as the blocks of its render_ui
+    # calls, in order. They are read from the run's trace, where every tool
+    # call is recorded with its arguments whatever the provider. Blocks of a
+    # type the panel cannot draw are left out.
+    def ui_blocks(run)
+      trace = ActionAgent.trace_model.find_by(trace_id: run.trace_id) if run.trace_id.present?
+      Array(trace&.spans).select { |span| span["name"] == "tool.#{UI_TOOL}" }.flat_map do |span|
+        arguments = span.dig("attributes", "tool.input.args")
+        arguments = JSON.parse(arguments) if arguments.is_a?(String)
+        Array(arguments.to_h["blocks"]).select { |block| block.is_a?(Hash) && UI_BLOCK_TYPES.include?(block["type"]) }
+      rescue JSON::ParserError
+        []
+      end
     end
 
     def tools_called(run)

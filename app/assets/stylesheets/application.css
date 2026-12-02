@@ -135,3 +135,39 @@ table.issues tr.is-done .title a { color: var(--ink-soft); font-weight: 400; }
 @keyframes pulse { 50% { opacity: 0.45; } }
 @media (prefers-reduced-motion: reduce) { .turn-waiting { animation: none; } }
 @media (max-width: 900px) { .assistant { position: static; width: auto; height: 70vh; border-left: 0; border-top: 1px solid var(--line); } }
+
+/* Interface the agent draws in a reply (render_ui blocks) */
+.ui-blocks { display: flex; flex-direction: column; gap: 10px; margin: 6px 0 10px; }
+.ui-title { margin: 0 0 6px !important; font-weight: 700; font-size: 13px; }
+.ui-footer { margin: 6px 0 0 !important; font-size: 12px; color: var(--ink-soft); }
+.ui-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
+.ui-stat { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.ui-stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-soft); }
+.ui-stat-value { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.ui-stat-delta { font-size: 12px; color: var(--ink-soft); }
+.ui-tone-positive { color: var(--green); }
+.ui-tone-negative { color: var(--red); }
+.ui-table-wrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.ui-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.ui-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-soft); background: var(--wash); padding: 6px 8px; white-space: nowrap; }
+.ui-table td { padding: 6px 8px; border-top: 1px solid var(--line); vertical-align: top; }
+.ui-list { margin: 0; padding-left: 20px; }
+.ui-card, .ui-callout, .ui-chart { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+.ui-card p, .ui-callout p { margin: 4px 0; }
+.ui-callout { border-left-width: 3px; }
+.ui-callout-info { border-left-color: var(--blue); }
+.ui-callout-success { border-left-color: var(--green); }
+.ui-callout-warning { border-left-color: var(--amber); }
+.ui-callout-danger { border-left-color: var(--red); }
+.ui-progress, .ui-chart-row { display: grid; grid-template-columns: minmax(70px, 34%) 1fr auto; align-items: center; gap: 8px; font-size: 13px; }
+.ui-chart-row + .ui-chart-row { margin-top: 5px; }
+.ui-bar { display: block; height: 10px; background: var(--wash); border-radius: 999px; overflow: hidden; }
+.ui-bar > span { display: block; height: 100%; background: var(--red-bright); border-radius: 999px; }
+.ui-chart-value, .ui-progress-value { font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+.ui-choices { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ui-choices .ui-title { flex-basis: 100%; }
+.ui-choices form { margin: 0; }
+.ui-choice { background: var(--panel); border: 1px solid var(--ink); color: var(--ink); border-radius: 999px; padding: 4px 12px; font: 600 13px var(--font); cursor: pointer; }
+.ui-choice:hover { background: var(--ink); color: #f5e6d3; }
+.ui-code { margin: 0; padding: 8px 10px; background: var(--ink); color: #f5e6d3; border-radius: 10px; font: 12px/1.5 var(--mono); overflow-x: auto; }
+.turn-assistant:has(.ui-blocks) { max-width: 100%; align-self: stretch; }

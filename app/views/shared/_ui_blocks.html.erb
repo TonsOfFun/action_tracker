@@ -1,0 +1,77 @@
+<%# Draws the blocks an agent asked for with the dashboard's render_ui tool.
+    Everything in a block is model-written, so every value is escaped. %>
+<div class="ui-blocks">
+  <% blocks.each do |block| %>
+    <% case block["type"] %>
+    <% when "stat", "stats" %>
+      <div class="ui-stats">
+        <% (block["type"] == "stat" ? [ block ] : Array(block["items"])).each do |stat| %>
+          <div class="ui-stat">
+            <span class="ui-stat-label"><%= stat["label"] %></span>
+            <span class="ui-stat-value"><%= stat["value"] %></span>
+            <% if stat["delta"].present? %>
+              <span class="ui-stat-delta ui-tone-<%= stat["tone"].to_s.in?(%w[positive negative]) ? stat["tone"] : "neutral" %>"><%= stat["delta"] %></span>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    <% when "table" %>
+      <div class="ui-table-wrap">
+        <table class="ui-table">
+          <thead><tr><% Array(block["columns"]).each do |column| %><th><%= column %></th><% end %></tr></thead>
+          <tbody>
+            <% Array(block["rows"]).each do |row| %>
+              <tr><% Array(row).each do |cell| %><td><%= agent_inline(cell) %></td><% end %></tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% when "list" %>
+      <% if block["title"].present? %><p class="ui-title"><%= block["title"] %></p><% end %>
+      <%= content_tag(block["ordered"] ? :ol : :ul, class: "ui-list") do %>
+        <% Array(block["items"]).each do |item| %><li><%= agent_inline(item) %></li><% end %>
+      <% end %>
+    <% when "card" %>
+      <div class="ui-card">
+        <% if block["title"].present? %><p class="ui-title"><%= agent_inline(block["title"]) %></p><% end %>
+        <%= agent_reply(block["body"]) %>
+        <% if block["footer"].present? %><p class="ui-footer"><%= agent_inline(block["footer"]) %></p><% end %>
+      </div>
+    <% when "callout" %>
+      <div class="ui-callout ui-callout-<%= block["tone"].to_s.in?(%w[info success warning danger]) ? block["tone"] : "info" %>">
+        <% if block["title"].present? %><p class="ui-title"><%= agent_inline(block["title"]) %></p><% end %>
+        <%= agent_reply(block["body"]) %>
+      </div>
+    <% when "progress" %>
+      <div class="ui-progress">
+        <span><%= block["label"] %></span>
+        <span class="ui-bar"><span style="width: <%= bar_width(block["value"], 100) %>%"></span></span>
+        <span class="ui-progress-value"><%= block["value"].to_f.round %>%</span>
+      </div>
+    <% when "chart" %>
+      <% data = Array(block["data"]).select { |row| row.is_a?(Hash) } %>
+      <% series = Array(block["series"]).first %>
+      <% largest = data.map { |row| row[series].to_f }.max %>
+      <div class="ui-chart">
+        <% if block["title"].present? %><p class="ui-title"><%= block["title"] %></p><% end %>
+        <% data.each do |row| %>
+          <div class="ui-chart-row">
+            <span class="ui-chart-label"><%= row[block["x"]].presence || "none" %></span>
+            <span class="ui-bar"><span style="width: <%= bar_width(row[series], largest) %>%"></span></span>
+            <span class="ui-chart-value"><%= row[series] %></span>
+          </div>
+        <% end %>
+      </div>
+    <% when "choices" %>
+      <div class="ui-choices">
+        <% if block["prompt"].present? %><p class="ui-title"><%= agent_inline(block["prompt"]) %></p><% end %>
+        <% Array(block["options"]).each do |option| %>
+          <%= button_to option, assistant_messages_path, params: { message: option }, class: "ui-choice",
+                form: { data: { action: "submit->assistant#choosing" } } %>
+        <% end %>
+      </div>
+    <% when "code" %>
+      <pre class="ui-code"><code><%= block["code"] %></code></pre>
+    <% end %>
+  <% end %>
+</div>

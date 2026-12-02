@@ -9,9 +9,11 @@ namespace :tracker do
     Rails.application.load_seed
   end
 
-  desc "Create the Issue Agent as the talk builds it by hand: read-only. WRITES=1 also grants the tools that change issues; TRACKER_PROVIDER=openrouter runs it there"
+  desc "Create the Issue Agent as the talk builds it by hand: read-only. WRITES=1 also grants the tools that change issues; TRACKER_PROVIDER=openrouter runs it there; PLAIN=1 leaves out Generative UI"
   task agent: :environment do
     reads  = IssueTools.tool_names + UserTools.tool_names + %w[find_comments]
+    # "ui" is the dashboard's Generative UI capability: the render_ui tool.
+    reads += %w[ui] unless ENV["PLAIN"]
     writes = %w[create_issue update_issue add_comment]
 
     provider = ENV.fetch("TRACKER_PROVIDER", "anthropic")

@@ -18,10 +18,19 @@ export default class extends Controller {
     }
   }
 
+  // A choice button the agent drew: its label is sent as the next message.
+  choosing(event) {
+    this.waitFor(event.target.querySelector("button, input[type=submit]")?.textContent.trim() || "")
+  }
+
   sending() {
     const text = this.inputTarget.value.trim()
     if (!text) return
 
+    this.waitFor(text)
+  }
+
+  waitFor(text) {
     this.logTarget.querySelector(".assistant-empty")?.remove()
     this.append("turn turn-user", text)
     this.append("turn turn-assistant turn-waiting", "Working…")
