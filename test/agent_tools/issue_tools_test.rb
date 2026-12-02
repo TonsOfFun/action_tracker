@@ -12,7 +12,7 @@ class IssueToolsTest < ActiveSupport::TestCase
   end
 
   test "the editor is offered reads and writes as separate rosters" do
-    assert_equal %w[find_issues count_issues get_issue search_issues], IssueTools.tool_names
+    assert_equal %w[find_issues count_issues get_issue search_issues count_issues_by], IssueTools.tool_names
     assert_equal %w[create_issue update_issue add_comment], IssueActionTools.tool_names.last(3)
     assert_equal IssueTools.tool_names + UserTools.tool_names + IssueActionTools.tool_names, ActionAgent.schema_tool_names
   end
@@ -21,6 +21,20 @@ class IssueToolsTest < ActiveSupport::TestCase
     found = IssueTools.call("search_issues", query: "gift card checkout")
 
     assert_equal [ @crash.id, @report.id ], found[:results].pluck(:id)
+  end
+
+  test "a breakdown is counted by the database, largest group first, with people named" do
+    @passkey.update!(assignee: @sofia)
+    @report.update!(status: "closed")
+
+    by_component = IssueTools.call("count_issues_by", group_by: "component", status: "open")
+    by_person = IssueTools.call("count_issues_by", group_by: "assignee_id")
+
+    assert_equal [ { value: "checkout", count: 1 }, { value: "auth", count: 1 } ].sort_by { _1[:value] },
+                 by_component[:groups].sort_by { _1[:value] }
+    assert_equal 2, by_component[:total]
+    assert_equal [ { value: "none", count: 2 }, { value: "Sofia Alvarez", count: 1 } ], by_person[:groups]
+    assert_match(/group_by must be one of/, IssueTools.call("count_issues_by", group_by: "title")[:error])
   end
 
   test "search leaves closed issues out unless asked" do
