@@ -171,3 +171,4 @@ table.issues tr.is-done .title a { color: var(--ink-soft); font-weight: 400; }
 .ui-choice:hover { background: var(--ink); color: #f5e6d3; }
 .ui-code { margin: 0; padding: 8px 10px; background: var(--ink); color: #f5e6d3; border-radius: 10px; font: 12px/1.5 var(--mono); overflow-x: auto; }
 .turn-assistant:has(.ui-blocks) { max-width: 100%; align-self: stretch; }
+.ui-table td, .ui-table th { overflow-wrap: normal; word-break: normal; }

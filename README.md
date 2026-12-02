@@ -12,7 +12,8 @@ Everything in it is fictional: the team, the backlog, the shop.
 - **The tools** are in `app/agent_tools/`: reading issues and people, and,
   granted separately, changing issues.
 - **The chat panel** in the tracker runs that agent for the signed-in
-  teammate (`app/models/assistant.rb`,
+  teammate, and draws what it answers: tables, stats, charts and choice
+  buttons, not only text (`app/models/assistant.rb`,
   `app/controllers/assistant_messages_controller.rb`).
 
 ## Setup
@@ -29,7 +30,7 @@ panel says there is no agent yet.
 
 The agent can also run through OpenRouter: put `OPENROUTER_API_KEY` in
 `.env`, pick the Openrouter provider in the builder and a model such as
-`anthropic/claude-haiku-4.5`.
+`anthropic/claude-sonnet-4.6`.
 
 The evaluation in part 3 depends on a judge fix that ships in activeagent
 1.9.10 (the judge is shown the tools behind an answer). Until that release,
@@ -42,10 +43,11 @@ ACTIVEAGENT_PATH=../activeagent bin/rails server
 
 No key to hand? `bin/rehearse` runs the same app against a scripted stand-in
 for the model (`script/rehearsal_provider.rb`), with no network. It answers
-the prompts below and a few like them, and it is what every step of this
-runbook was checked against. It is a script, not a model, so rehearse with a
-real key too: a model will phrase things differently and may take another
-route through the tools.
+a handful of phrasings in plain text, with no interface, so it is for
+checking that the app and the dashboard are wired up, and a fallback if the
+network fails. The runbook below was rehearsed on real models through
+OpenRouter; what it says about answers, timings and failures comes from
+those runs.
 
 ## The demo, in four parts
 
@@ -59,27 +61,39 @@ route through the tools.
 3. Open **Agents ↗**, then **New Agent**.
    - Name: `Issue Agent`. The chat panel looks for that name, and an agent
      named after a model starts with that model's read tools.
-   - Provider: Anthropic. Model: a fast one, such as `claude-haiku-4-5`.
+   - Provider and model: `claude-sonnet-4-6` on Anthropic, or
+     `anthropic/claude-sonnet-4.6` on Openrouter. See "Choosing the model"
+     below before changing it.
 4. **Configure.** The builder starts on the Terminal preset, so switch off
    **Terminal**, **Code** and the **GitHub** instructions. Switch on
-   `find_issues`, `count_issues`, `get_issue`, `search_issues` and
-   `find_users`. Leave `create_issue`, `update_issue` and `add_comment` off:
-   that is the point of part 3.
+   `find_issues`, `count_issues`, `get_issue`, `search_issues`, `find_users`,
+   `get_user` and **Generative UI**. Leave `create_issue`, `update_issue`
+   and `add_comment` off: that is the point of part 3.
 5. Paste `docs/issue_agent_instructions.md` into **System Instructions**,
    continue, **Create Agent**.
 6. Back in the tracker, reload. The panel is there. Ask, in this order:
-   - `What's urgent right now?`
-   - `Is there already an issue about gift cards?`
+   - `What's urgent right now?` (a table)
+   - `Is there already an issue about gift cards?` (a table)
+   - `Break down the open issues by component` (a bar chart)
    - `Assign #14 to whoever owns auth`
-   - `How many open issues are there?`
 
-   The third one is the beat: the agent finds the owner, then says it has no
-   tool for changing issues. On `anthropic/claude-haiku-4.5` each answer
-   took two to four seconds in rehearsal.
+   Two beats to land. The chart looks right and is not: add up its bars and
+   compare with the Open count on the page behind it. In rehearsal it showed
+   17 or 18 of the 19 open issues, because the agent asked for one count per
+   component and never asked about issues with no component. Say nothing
+   more yet. Then the last message: the agent finds the owner and says it
+   has no tool for changing issues.
+
+   The interface is the dashboard's **Generative UI** capability: the agent
+   calls a `render_ui` tool with blocks to draw, and the panel draws them
+   (`app/views/shared/_ui_blocks.html.erb`). Issue numbers in it are links.
 
 ### 2. What it did (about 4 minutes)
 
-1. **Traces**: one row per message. Expand the "Assign #14" trace: the prompt
+1. **Traces**: one row per message. Expand the "Break down" trace first:
+   six `count_issues` calls, one per component, then `render_ui` with the
+   chart. That is where the wrong total came from, and what it cost. Then
+   the "Assign #14" trace: the prompt
    span, the model call, `tool.find_users` with its input and output, tokens
    and cost.
 2. On the same trace, read the efficiency numbers out loud: input tokens,
@@ -105,88 +119,97 @@ route through the tools.
    (`app/models/conversation_scenarios.rb`).
 2. **Evaluations** → *Real conversations* → **Edit scenarios**. Each line is
    a message and the tools its answer called. The trace recorded what the
-   agent did; here you say what it should have done. On the "Assign #14"
-   line, change the expected tool to `update_issue`:
+   agent did; here you say what it should have done. Change two lines:
 
    ```text
    Assign #14 to whoever owns auth | tools: update_issue | key: chat-...
+   Break down the open issues by component | tools: count_issues_by | key: chat-...
    ```
 
-   **Save scenarios**.
+   The first names a tool the agent was not given. The second names one
+   that does not exist yet: a single call that counts by group. **Save
+   scenarios**.
 3. **Run 4 scenarios**. Each scenario is replayed through the agent and
-   judged. Three of four pass. Open **What to fix**: *missing capability*,
-   with `update_issue` as the suggested tool.
+   judged. Those two fail, by rule, every time. Open **What to fix**: one
+   item suggests `update_issue`, the other describes the missing
+   `count_issues_by` tool. The first is a setting; the second is code, and
+   is part 4.
 4. **Agents** → *Issue Agent* → the **Tools** tab. Click the `update_issue`
    row to switch it on, then **Save Changes**. (The Approval column on the
    same row is where a tool can be held for a person to approve each call.)
-5. **Run 4 scenarios** again: four of four, `+1 passed` against the previous
-   run, marked as a new version of the agent. In the tracker, #14 now belongs to Sofia, with a *via agent* comment
+5. Run `bin/rails tracker:reset` in the terminal, then **Run 4 scenarios**
+   again: the assignment scenario now passes, `+1 passed` against the
+   previous run, marked as a new version of the agent. In the tracker, #14 now belongs to Sofia, with a *via agent* comment
    saying why.
 6. If there is time and a second key: type another model into the models
    field (`gpt-4o-mini`) and run once more to compare the two.
 
-Do not skip the edit in step 2. Without a stated expectation the failure
-rests on the judge model's opinion of "I can't do that", and judges differ:
-in rehearsal one judge model failed that answer and a stronger one passed
-it. The expected tool makes the result a rule, the same on every run.
+Do not skip the edit in step 2. A stated expectation is a rule, and gives
+the same result on every run. The other two scenarios are graded by a judge
+model, and judges are noisy: in rehearsal the same answer passed on one run
+and failed the next, once for adding a Status column the instructions did
+not ask for. Read out what the judge says; build the story on the rules.
 
-A replay is a real run: scenario 3 really assigns #14. Reset before the next
-rehearsal.
+A replay is a real run: once `update_issue` is granted, a replay really
+assigns #14, and the next replay finds it assigned and does nothing. Run
+`bin/rails tracker:reset` before every run of the suite.
 
-### 4. Make it cheaper, and open the pull request (about 3 minutes on stage)
+### 4. Improve it, and open the pull request (about 3 minutes on stage)
 
-Part 3 fixed what the agent could not do. This part cuts what it costs, with
-the same suite as the safety net, and ends on a pull request the dashboard
-opens against this repository.
+Part 3 fixed what the agent was not allowed to do. This part fixes what it
+did badly: the breakdown that looked right and was wrong. The fix is code,
+so the dashboard writes it in a copy of this repository, proves it against
+the same suite, and opens a pull request.
 
-The waste is in the traces from part 2: input tokens dwarf output tokens on
-every call. Most of that input is not the conversation. It is the tool
-definitions, sent to the model with every request:
+What was measured in rehearsal, asking "Break down the open issues by
+component" three times per row on real models:
 
-- `find_issues` and `count_issues` accept seven filters, and each filterable
-  column adds its range and presence forms to both schemas. The four
-  conversations used four of them.
-- The list tools return every issue's full description: about a third of
-  each result (the 19 open issues are 7,002 bytes with descriptions, 4,866
-  without).
+| | Chart total (19 open) | Tool calls | Time |
+|---|---|---|---|
+| Claude Sonnet 4.6, as built | 17, three times | 7 | about 7 s |
+| Claude Haiku 5.5, as built | no chart, three times | 25 to 33 | 15 to 25 s |
+| Claude Sonnet 4.6, with `count_issues_by` | 19, three times | 2 | about 6 s |
+| Claude Haiku 5.5, with `count_issues_by` | 19, three times | 3 | about 3 s |
 
-Trimming both takes the tool schemas from 12,302 bytes to 8,569 and, against
-the offline stand-in, cut the suite's input by about a third (26,110 to
-17,757 estimated tokens) with all four scenarios still passing. Measure it
-again on a real model: the proportions will differ.
+So one small tool makes the answer correct, and makes the cheaper, faster
+model good enough for this question. Measure again on the day's model.
 
 **Before the talk** (the slow steps, done once and left ready):
 
 1. **Projects** → **New Project** → pick this repository. The dashboard
    clones it and boots a second copy of the app beside itself: a checkout
    sandbox. The first boot runs `bundle install`.
-2. In the sandbox, start a **Claude Code** session and ask for the change:
+2. On the evaluation's failed run, **Implement with Claude Code** for the
+   `count_issues_by` item, or start a Claude Code session in the sandbox
+   and ask for it:
 
-   > In app/agent_tools/issue_tools.rb: keep only status, priority, component
-   > and assignee_id filterable, and stop returning the issue body from
-   > find_issues and search_issues. get_issue should still return it. Update
-   > the tests.
+   > Add a count_issues_by tool to app/agent_tools/issue_tools.rb: it takes
+   > group_by (status, priority, component or assignee_id) and an optional
+   > status, counts in the database, and returns every group with its
+   > count, including the group with no value. Add a test.
 
 3. **Evaluations** → *Real conversations*. Next to the models field, choose
    the sandbox under **Run against sandbox**, then **Run 4 scenarios**. Every
-   replay calls the changed tools in the copy, not the ones in the running
-   app. Leave the finished run and the sandbox open in two tabs.
+   replay calls the tools in the copy, which has its own database. Leave
+   the finished run and the sandbox open in two tabs.
 
 **On stage** (the quick steps):
 
 4. Show the finished coding session and its diff: what was asked, what
    changed.
-5. Show the run against the sandbox beside the one before it: the same four
-   of four, fewer input tokens, lower cost per scenario.
+5. Show the run against the sandbox beside the one before it: the breakdown
+   scenario passes, with two tool calls where there were seven.
 6. On the sandbox, **Open draft PR**: review the diff, publish. Switch to
    GitHub and show the pull request.
+7. If there is time: type a cheaper model into the models field and run
+   against the sandbox again. This is the model lever from the slides.
 
 Close any pull request left over from a rehearsal first, so the one opened on
 stage is the only one.
 
-If the coding session misbehaves on the day, the branch
-`lean-issue-lists` holds the same change, already written. Start the sandbox
-from that branch and carry on from step 3.
+If the coding session misbehaves on the day, the branch `count-issues-by`
+holds the same change, already written and tested. Start the sandbox from
+that branch and carry on from step 3.
 
 Steps 1, 2 and 6 follow the dashboard's documentation and have not been
 rehearsed end to end in this repository: walk through them before the day.
@@ -202,6 +225,28 @@ One-time setup for this part:
 
 Only run this on your own machine: a local sandbox runs the checkout's code
 as your user.
+
+A second saving, if you want one: most of each request is tool definitions,
+sent on every call. The branch `lean-issue-lists` drops three unused filters
+and the issue description from list results, which took the tool schemas
+from 12,302 bytes to 8,569. It predates the Generative UI work and would
+need bringing up to date before use.
+
+## Choosing the model
+
+Rehearsed through OpenRouter, five questions twice per model:
+
+- **Claude Sonnet 4.6** drew interface for every question that called for
+  it, and always wrote a sentence. Five to eight seconds an answer. The
+  default here.
+- **Claude Haiku 5.5** drew as reliably and answered in three to nine
+  seconds, but without `count_issues_by` it took 25 or more tool calls on
+  the breakdown question and drew no chart.
+- **Claude Haiku 4.5** was the fastest, at two to four seconds, and drew
+  interface for about a third of the questions.
+
+The Anthropic model id `claude-sonnet-4-6` was not exercised directly, only
+its OpenRouter equivalent: check it against your account.
 
 ## Sending traces to a hosted workspace
 
