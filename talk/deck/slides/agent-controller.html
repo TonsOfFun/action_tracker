@@ -1,0 +1,29 @@
+<section id="agent-controller" data-transition="fade">
+<p class="eyebrow">THE FRAMEWORK · 1 OF 4</p>
+<h2>An agent is a class in app/agents</h2>
+<div class="cols">
+<div class="col">
+<p class="file">app/agents/digest_agent.rb</p>
+<p class="code">class DigestAgent &lt; ApplicationAgent<br>
+&#160;&#160;generate_with :anthropic,<br>
+&#160;&#160;&#160;&#160;model: "claude-haiku-4-5"<br>
+<br>
+&#160;&#160;def weekly<br>
+&#160;&#160;&#160;&#160;@issues = params[:issues]<br>
+&#160;&#160;&#160;&#160;prompt<br>
+&#160;&#160;end<br>
+end</p>
+</div>
+<div class="col">
+<p class="file">app/views/agents/digest/weekly.md.erb</p>
+<p class="code">Write this week's digest for the team.<br>
+Lead with what is urgent.<br>
+<br>
+&lt;% @issues.each do |issue| %&gt;<br>
+- #&lt;%= issue.id %&gt; &lt;%= issue.title %&gt;<br>
+&lt;% end %&gt;</p>
+<p class="soft">The action sets instance variables. The template is the message the model reads.</p>
+</div>
+</div>
+<aside>Read the class top to bottom: which provider and model, then one action. The action looks like a controller action: take params, set instance variables, call prompt. The template next to it is the prompt. Instructions, the system prompt, live in an instructions.md in the same folder.</aside>
+</section>

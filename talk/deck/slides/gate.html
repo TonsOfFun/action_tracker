@@ -1,0 +1,18 @@
+<section id="gate" class="dark" data-transition="fade">
+<p class="eyebrow">EVALUATE</p>
+<h2>Then it is a test</h2>
+<p class="file">test/evals/backlog_test.rb</p>
+<p class="code" style="margin-top:28px;">class BacklogEval &lt; ActiveAgent::Evals::TestCase<br>
+&#160;&#160;test "the backlog suite clears its pass gates" do<br>
+&#160;&#160;&#160;&#160;report = run_eval_suite "config/evals/backlog.yml",<br>
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;models: %w[claude-haiku-4-5] do |scenario, _spec|<br>
+&#160;&#160;&#160;&#160;&#160;&#160;BacklogAgent.with(question: scenario.prompt).ask<br>
+&#160;&#160;&#160;&#160;end<br>
+<br>
+&#160;&#160;&#160;&#160;assert_meets_pass_gates report<br>
+&#160;&#160;end<br>
+end</p>
+<div class="spacer"></div>
+<p class="code">activeagent evals run "Real conversations" --min-pass-rate 0.8&#160;&#160; <span class="c"># from CI, against a dashboard</span></p>
+<aside>Two ways to hold the line. In the test suite: evals are ordinary tests in test/evals, skipped unless EVALS is on, run with bin/rails test:evals. Or from CI with the command line, against a running dashboard: it exits non-zero when the run fails or passes below the bar.</aside>
+</section>

@@ -1,0 +1,17 @@
+<section id="scenarios" data-transition="fade">
+<p class="eyebrow">EVALUATE</p>
+<h2>A scenario is a message and what a good answer does</h2>
+<p class="code"><span class="c"># Backlog questions</span><br>
+What's urgent right now?&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; | tools: find_issues<br>
+Is there already an issue about gift cards?&#160; | tools: search_issues<br>
+<span class="c"># Changes</span><br>
+Assign #14 to whoever owns auth&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; | tools: update_issue<br>
+Close #19&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; | not_contains: I can't</p>
+<div class="spacer"></div>
+<div class="cols">
+<div class="col"><p class="small"><b>tools:</b> a passing answer calls at least one of these.</p></div>
+<div class="col"><p class="small"><b>contains / not_contains:</b> text the answer must or must not include.</p></div>
+<div class="col"><p class="small"><b>A judge</b> scores whether the task was done, for everything a rule cannot say.</p></div>
+</div>
+<aside>The format is one message per line with expectations after a pipe. Headings group them. You can paste this into the dashboard, keep it as YAML in the repository, or generate it. In the demo you will edit one of these lines live. Each run replays every scenario through the agent, fresh, and scores the result with rules first and a judge model second.</aside>
+</section>

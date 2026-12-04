@@ -1,0 +1,14 @@
+<section id="traces" class="dark" data-transition="fade">
+<p class="eyebrow">OBSERVE</p>
+<h2>Every generation leaves a trace</h2>
+<div class="cols">
+<img src="/_blob/fc04ab2e028028e600158e058b6a762d" alt="A trace in the dashboard: a span waterfall with the prompt, the model call and a find_users tool call showing its input and output, then tokens and cost" style="width:1040px; height:585px; object-fit:contain; border-radius:16px; background:#FBF5EC;">
+<div class="col">
+<p><b>The prompt</b> as it was rendered.</p>
+<p><b>The model call</b>: model, tokens, cost, time.</p>
+<p><b>Each tool call</b> with what went in and what came back.</p>
+<p class="soft">One trace per message, grouped back into the conversation.</p>
+</div>
+</div>
+<aside>The question after any agent demo is: what did it actually do? A trace answers it. This is the Sentry crowd, so say it in their terms: spans, a waterfall, a root transaction per generation. The screenshot is a real run: 2.7 seconds, almost all of it the model, and 7,793 input tokens for a one-line question. Hold that number for the efficiency slide. The rows underneath are the evaluation judge, traced like any other agent.</aside>
+</section>

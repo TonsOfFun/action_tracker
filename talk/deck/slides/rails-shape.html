@@ -1,0 +1,15 @@
+<section id="rails-shape" data-transition="fade">
+<p class="eyebrow">THE IDEA</p>
+<h2>Now agents are controllers</h2>
+<table>
+<tr><th style="width:24%">In Rails</th><th style="width:24%">In Active Agent</th><th>What it is</th></tr>
+<tr><td>Controller</td><td>Agent</td><td>A class in app/agents</td></tr>
+<tr><td>Action</td><td>Agent action</td><td>A method that returns a generation</td></tr>
+<tr><td>View</td><td>Template</td><td>ERB or Markdown: instructions and message</td></tr>
+<tr><td>Mailer delivery</td><td>Generation</td><td>Lazy: run now, or later with Active Job</td></tr>
+<tr><td>Database adapter</td><td>Provider</td><td>Anthropic, OpenAI, Ollama… set in config</td></tr>
+</table>
+<div class="spacer"></div>
+<p class="lede">Rails already has the shape. Nothing new to learn about where code goes, how it is tested, or how it ships.</p>
+<aside>Say the line out loud: now agents are controllers. It comes back at the end. The pitch in one table. An agent is a controller: it receives a request, calls the model the way a controller calls the database, and renders a view. If you have written a mailer you already know the lazy part: calling the action builds the thing, a second call sends it.</aside>
+</section>

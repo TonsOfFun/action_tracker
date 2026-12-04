@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From agent traces to agent evals</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+* { margin: 0; box-sizing: content-box; }
+html, body { height: 100%; background: #111; overflow: hidden; }
+#stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center; }
+section { position: absolute; inset: 0; width: 1664px; height: 824px; overflow: hidden; visibility: hidden; }
+section.current { visibility: visible; }
+section > aside { display: none; }
+body.notes section.current > aside { display: block; position: absolute; left: 0; right: 0; bottom: 0; padding: 24px 128px;
+  background: rgba(17, 17, 17, 0.92); color: #f5e6d3; font: 26px/1.4 Inter, Arial, sans-serif; }
+x-connector { display: block; height: 4px; background: currentColor; }
+/* Palette: ink #1F1414, paper #FBF5EC, paper-2 #F1E4D2, red #EB5555 (on dark), red-deep #B92D2D (on light) */
+section {
+  padding: 128px;
+  background: #FBF5EC;
+  color: #1F1414;
+  font-family: 'Inter', Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+h1, h2, h3 { font-family: 'Space Grotesk', Arial, sans-serif; font-weight: 600; }
+h1 { font-size: 120px; line-height: 1.05; letter-spacing: -2px; }
+h2 { font-size: 72px; line-height: 1.1; letter-spacing: -1px; margin-bottom: 56px; }
+h3 { font-size: 44px; line-height: 1.15; }
+p { font-size: 32px; line-height: 1.4; }
+
+.eyebrow {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: #B92D2D;
+  margin-bottom: 24px;
+}
+.lede { font-size: 44px; line-height: 1.3; color: #4A3434; }
+.soft { color: #5C4545; }
+.small { font-size: 24px; line-height: 1.4; color: #5C4545; }
+.spacer { flex: 1; }
+
+/* Dark slides */
+.dark { background: #1F1414; color: #F5E6D3; }
+.dark .eyebrow { color: #EB5555; }
+.dark .lede { color: #D9C4AE; }
+.dark .soft { color: #C9B39D; }
+.dark .small { color: #C9B39D; }
+
+/* Accent statement slides (live demo markers) */
+.live { background: #EB5555; color: #1F1414; }
+.live .eyebrow { color: #1F1414; }
+.live h1 { font-size: 120px; }
+.live .lede { color: #2D1515; }
+.live .steps { display: flex; flex-direction: row; gap: 32px; }
+.live .step { flex: 1; background: #1F1414; border-radius: 16px; padding: 32px 36px; }
+.live .step .n { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; font-weight: 700; color: #EB5555; margin-bottom: 12px; }
+.live .step .t { font-size: 30px; line-height: 1.3; color: #F5E6D3; }
+
+/* Cover */
+.cover-mark { width: 760px; height: 181px; object-fit: contain; }
+.cover .meta { display: flex; flex-direction: row; gap: 48px; }
+.cover .meta .who { font-size: 32px; font-weight: 600; color: #1F1414; }
+.cover .meta .where { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; color: #5C4545; align-self: center; }
+
+/* Layout */
+.cols { display: flex; flex-direction: row; gap: 64px; }
+.col { flex: 1; display: flex; flex-direction: column; gap: 28px; }
+.col-wide { flex: 1.5; display: flex; flex-direction: column; gap: 28px; }
+.stack { display: flex; flex-direction: column; gap: 28px; }
+
+.cards { display: flex; flex-direction: row; gap: 32px; }
+.card { flex: 1; background: #F1E4D2; border-radius: 16px; padding: 40px; display: flex; flex-direction: column; gap: 16px; }
+.card .body { font-size: 28px; line-height: 1.4; color: #4A3434; }
+.card .tag { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; font-weight: 700; color: #B92D2D; }
+.dark .card { background: #2D1D1D; }
+.dark .card .body { color: #D9C4AE; }
+.dark .card .tag { color: #EB5555; }
+
+/* Code */
+.code {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 26px;
+  line-height: 1.5;
+  background: #1F1414;
+  color: #F5E6D3;
+  border-radius: 16px;
+  padding: 36px 40px;
+  white-space: nowrap;
+}
+.dark .code { background: #2D1D1D; }
+.code .k { color: #EB5555; }
+.code .s { color: #E8C07A; }
+.code .c { color: #A08A78; }
+.file { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; color: #5C4545; margin-bottom: -12px; }
+.dark .file { color: #C9B39D; }
+.mono { font-family: 'JetBrains Mono', 'Courier New', monospace; }
+
+/* Tables */
+table { font-size: 32px; width: 100%; color: #1F1414; }
+.dark table { color: #F5E6D3; }
+thead tr { background: #F1E4D2; }
+.dark thead tr { background: #2D1D1D; }
+
+/* Big number / statement */
+.stat { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 120px; font-weight: 600; line-height: 1; color: #B92D2D; }
+.dark .stat { color: #EB5555; }
+.quote { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 72px; font-weight: 500; line-height: 1.15; letter-spacing: -1px; }
+
+/* Pills */
+.pills { display: flex; flex-direction: row; gap: 16px; }
+.pill { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; background: #F1E4D2; color: #1F1414; border-radius: 999px; padding: 10px 24px; }
+.dark .pill { background: #2D1D1D; color: #F5E6D3; }
+.pill-ok { background: #1F1414; color: #F5E6D3; }
+.pill-bad { background: #B92D2D; color: #FBF5EC; }
+
+/* Arrivals */
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+.arrive { animation: rise 420ms ease-out both; animation-delay: calc(var(--i) * 120ms); }
+.fragment { opacity: 0; transition: opacity 500ms ease-out, transform 500ms ease-out; }
+.fragment.visible { opacity: 1; }
+
+/* Closing reveal: the old line dims as the new one arrives, on one click */
+.swap-old.fragment { opacity: 1; }
+.swap-old.fragment.visible { opacity: 0.4; }
+.swap-new.fragment { opacity: 0; transform: translateY(28px); }
+.swap-new.fragment.visible { opacity: 1; transform: translateY(0); }
+.swap-new h1 { color: #FBF5EC; }
+@keyframes twinkle { from { opacity: 0.2; transform: scale(0.6) rotate(0deg); } to { opacity: 1; transform: scale(1.1) rotate(20deg); } }
+.sparkle { animation: twinkle 900ms ease-in-out infinite alternate; animation-delay: calc(var(--i) * -350ms); }
+
+</style>
+</head>
+<body>
+<div id="stage">
+<section id="cover" class="cover" data-transition="fade">
+<img src="assets/mascot.png" alt="The Active Agent mascot: a red octagon in a hat and sunglasses" style="position:absolute; left:1232px; top:240px; width:560px; height:560px; object-fit:contain;">
+<p class="eyebrow">ACTIVE AGENT · SF RUBY</p>
+<h1 style="width:1060px;">From agent traces to agent evals</h1>
+<p class="lede" style="width:1000px; margin-top:40px;">CI for agents: building an AI feature in Rails, monitoring it, and testing every change against what users really asked</p>
+<div class="spacer"></div>
+<div class="meta">
+<p class="who">[Your name]</p>
+<p class="where">SF Ruby meetup at Sentry · December 15</p>
+</div>
+<aside>Open on the mascot. One sentence on who you are, then the promise: by the end of this talk we will have added an agent to an ordinary Rails app, watched what it did, and graded it against the conversations this room has with it.</aside>
+</section>
+
+<section id="rails-shape" data-transition="fade">
+<p class="eyebrow">THE IDEA</p>
+<h2>Now agents are controllers</h2>
+<table>
+<tr><th style="width:24%">In Rails</th><th style="width:24%">In Active Agent</th><th>What it is</th></tr>
+<tr><td>Controller</td><td>Agent</td><td>A class in app/agents</td></tr>
+<tr><td>Action</td><td>Agent action</td><td>A method that returns a generation</td></tr>
+<tr><td>View</td><td>Template</td><td>ERB or Markdown: instructions and message</td></tr>
+<tr><td>Mailer delivery</td><td>Generation</td><td>Lazy: run now, or later with Active Job</td></tr>
+<tr><td>Database adapter</td><td>Provider</td><td>Anthropic, OpenAI, Ollama… set in config</td></tr>
+</table>
+<div class="spacer"></div>
+<p class="lede">Rails already has the shape. Nothing new to learn about where code goes, how it is tested, or how it ships.</p>
+<aside>Say the line out loud: now agents are controllers. It comes back at the end. The pitch in one table. An agent is a controller: it receives a request, calls the model the way a controller calls the database, and renders a view. If you have written a mailer you already know the lazy part: calling the action builds the thing, a second call sends it.</aside>
+</section>
+
+<section id="agent-controller" data-transition="fade">
+<p class="eyebrow">THE FRAMEWORK · 1 OF 4</p>
+<h2>An agent is a class in app/agents</h2>
+<div class="cols">
+<div class="col">
+<p class="file">app/agents/digest_agent.rb</p>
+<p class="code">class DigestAgent &lt; ApplicationAgent<br>
+&#160;&#160;generate_with :anthropic,<br>
+&#160;&#160;&#160;&#160;model: "claude-haiku-4-5"<br>
+<br>
+&#160;&#160;def weekly<br>
+&#160;&#160;&#160;&#160;@issues = params[:issues]<br>
+&#160;&#160;&#160;&#160;prompt<br>
+&#160;&#160;end<br>
+end</p>
+</div>
+<div class="col">
+<p class="file">app/views/agents/digest/weekly.md.erb</p>
+<p class="code">Write this week's digest for the team.<br>
+Lead with what is urgent.<br>
+<br>
+&lt;% @issues.each do |issue| %&gt;<br>
+- #&lt;%= issue.id %&gt; &lt;%= issue.title %&gt;<br>
+&lt;% end %&gt;</p>
+<p class="soft">The action sets instance variables. The template is the message the model reads.</p>
+</div>
+</div>
+<aside>Read the class top to bottom: which provider and model, then one action. The action looks like a controller action: take params, set instance variables, call prompt. The template next to it is the prompt. Instructions, the system prompt, live in an instructions.md in the same folder.</aside>
+</section>
+
+<section id="tools-methods" class="dark" data-transition="fade">
+<p class="eyebrow">THE FRAMEWORK · 2 OF 4</p>
+<h2>A tool is Ruby the model may call</h2>
+<p class="file">app/agent_tools/issue_tools.rb</p>
+<p class="code" style="margin-top:28px;">class IssueTools &lt; ActiveAgent::SchemaTools<br>
+&#160;&#160;model Issue<br>
+<br>
+&#160;&#160;filterable :status, :priority, :component, :assignee_id&#160;&#160; <span class="c"># the only columns a filter may name</span><br>
+&#160;&#160;returns&#160;&#160;&#160; :id, :title, :status, :priority, :assignee_id&#160; <span class="c"># the only columns ever read back</span><br>
+end<br>
+<br>
+IssueTools.tool_names&#160; <span class="c"># =&gt; ["find_issues", "count_issues", "get_issue"]</span></p>
+<div class="spacer"></div>
+<div class="cols">
+<div class="col"><p class="small"><b>Allowlists reject.</b> A filter on an undeclared column is an error the model can act on.</p></div>
+<div class="col"><p class="small"><b>Results are capped.</b> 25 rows by default, with a truncated flag.</p></div>
+<div class="col"><p class="small"><b>The scope is yours.</b> Reads go through the relation you name for the acting user.</p></div>
+</div>
+<aside>A plain tool is a hash describing a method, and the method. This is the version I will use tonight: a fixed roster of read tools generated from one model. The point of the two declarations is that what an agent may see is a decision you review, like strong parameters. Anything hand-written, like a text search or an update, is one more method on the same class.</aside>
+</section>
+
+<section id="lazy" data-transition="fade">
+<p class="eyebrow">THE FRAMEWORK · 3 OF 4</p>
+<h2>Nothing runs until you say so</h2>
+<p class="code">generation = DigestAgent.with(issues: Issue.active).weekly&#160;&#160; <span class="c"># nothing has run yet</span><br>
+<br>
+generation.generate_now&#160;&#160;&#160;&#160; <span class="c"># now, in this process</span><br>
+generation.prompt_later&#160;&#160;&#160;&#160; <span class="c"># later, through Active Job</span></p>
+<div class="spacer"></div>
+<p class="lede">The same shape as a mailer: build the message, then decide how it is delivered.</p>
+<aside>Calling the action returns a generation, which is a description of the work. generate_now runs it inline. prompt_later enqueues it on whatever Active Job backend you already run. That is the whole async story: no new queue, no new worker.</aside>
+</section>
+
+<section id="providers" data-transition="fade">
+<p class="eyebrow">THE FRAMEWORK · 4 OF 4</p>
+<h2>The model is configuration</h2>
+<div class="cols">
+<div class="col-wide">
+<p class="file">config/active_agent.yml</p>
+<p class="code">development:<br>
+&#160;&#160;anthropic:<br>
+&#160;&#160;&#160;&#160;service: "Anthropic"<br>
+&#160;&#160;&#160;&#160;access_token: &lt;%= ENV["ANTHROPIC_API_KEY"] %&gt;<br>
+&#160;&#160;&#160;&#160;model: "claude-haiku-4-5"<br>
+&#160;&#160;openai:<br>
+&#160;&#160;&#160;&#160;service: "OpenAI"<br>
+&#160;&#160;&#160;&#160;access_token: &lt;%= ENV["OPENAI_API_KEY"] %&gt;<br>
+&#160;&#160;&#160;&#160;model: "gpt-4o-mini"</p>
+</div>
+<div class="col">
+<h3>One agent, any of them</h3>
+<p class="soft">Anthropic, OpenAI, Ollama, OpenRouter, Bedrock, Gemini, and RubyLLM for the rest.</p>
+<p class="soft">Precedence: the call, then the agent class, then this file.</p>
+</div>
+</div>
+<aside>Providers are adapters. The agent says generate_with :anthropic; what that means is in a YAML file per environment, the way database.yml works. Swapping a model is a config change, which matters later tonight when we run the same evaluation against two of them.</aside>
+</section>
+
+<section id="demo-app" data-transition="fade">
+<p class="eyebrow">TONIGHT’S APP</p>
+<h2>Action Tracker, an issue tracker</h2>
+<div class="cols">
+<img src="assets/tracker-interface.png" alt="The Action Tracker issue list with a chat panel on the right where the agent has answered with a table of issues and a bar chart" style="width:1040px; height:585px; object-fit:contain; border-radius:16px; background:#F1E4D2;">
+<div class="col">
+<p><b>Plain Rails.</b> Issues, comments, filters, seven teammates, twenty-four bugs.</p>
+<p><b>No agent in the code.</b> The app only declares what an agent may read and change.</p>
+<p><b>A chat panel</b> that appears once an agent exists, and draws its answers: tables, charts, buttons.</p>
+</div>
+</div>
+<aside>This is the app for the rest of the talk. It is deliberately boring: scaffold-grade CRUD. Point at issues 1 and 2, the same gift card crash reported twice, and issue 14, high priority with nobody on it. The screenshot is from a real run on Claude Haiku; the live one is next.</aside>
+</section>
+
+<section id="demo-1" class="live" data-transition="fade">
+<p class="eyebrow">LIVE · PART 1</p>
+<h1>Build the agent</h1>
+<p class="lede" style="margin-top:32px; width:1300px;">No deploy, no new code: a record in the dashboard, with the tools the app declared.</p>
+<div class="spacer"></div>
+<div class="steps">
+<div class="step"><p class="n">01</p><p class="t">Tour the tracker</p></div>
+<div class="step"><p class="n">02</p><p class="t">Show the tool classes</p></div>
+<div class="step"><p class="n">03</p><p class="t">New Agent: read tools and Generative UI</p></div>
+<div class="step"><p class="n">04</p><p class="t">Ask it about the backlog</p></div>
+</div>
+<aside>Switch to the browser. Follow part 1 of the runbook in the action_tracker README. Name the agent Issue Agent, pick the model from the runbook, switch off the Terminal preset, switch on the read tools and Generative UI, paste the instructions. Then ask: what's urgent right now; is there already an issue about gift cards; break down the open issues by component; assign #14 to whoever owns auth. The answers arrive as tables and a chart, not text. Two beats: the chart looks right, so add up its bars against the Open count on the page and let the room see they differ; and the last message, where it finds the owner and says it has no tool for changing issues. Leave both hanging.</aside>
+</section>
+
+<section id="traces" class="dark" data-transition="fade">
+<p class="eyebrow">OBSERVE</p>
+<h2>Every generation leaves a trace</h2>
+<div class="cols">
+<img src="assets/trace.png" alt="A trace in the dashboard: a span waterfall with the prompt, the model call and a find_users tool call showing its input and output, then tokens and cost" style="width:1040px; height:585px; object-fit:contain; border-radius:16px; background:#FBF5EC;">
+<div class="col">
+<p><b>The prompt</b> as it was rendered.</p>
+<p><b>The model call</b>: model, tokens, cost, time.</p>
+<p><b>Each tool call</b> with what went in and what came back.</p>
+<p class="soft">One trace per message, grouped back into the conversation.</p>
+</div>
+</div>
+<aside>The question after any agent demo is: what did it actually do? A trace answers it. This is the Sentry crowd, so say it in their terms: spans, a waterfall, a root transaction per generation. The screenshot is a real run: 2.7 seconds, almost all of it the model, and 7,793 input tokens for a one-line question. Hold that number for the efficiency slide. The rows underneath are the evaluation judge, traced like any other agent.</aside>
+</section>
+
+<section id="engine" data-transition="fade">
+<p class="eyebrow">OBSERVE</p>
+<h2>The dashboard is a Rails engine</h2>
+<p class="code">bundle add activeagent actionagent<br>
+bin/rails generate active_agent:install<br>
+bin/rails generate action_agent:install<br>
+bin/rails db:migrate&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="c"># then open /activeagents</span></p>
+<div class="spacer"></div>
+<div class="cards">
+<div class="card"><p class="tag">IN YOUR APP</p><p class="body">Mounted like any engine. Traces are rows in your own database.</p></div>
+<div class="card"><p class="tag">NO JS BUILD</p><p class="body">The interface ships prebuilt in the gem.</p></div>
+<div class="card"><p class="tag">OR SEND THEM OUT</p><p class="body">Point telemetry at an endpoint instead, and keep the app free of the dashboard.</p></div>
+</div>
+<aside>Two gems. activeagent is the framework and has no Active Record dependency. actionagent is the dashboard: a mountable engine with its own migrations. In development it is open; anywhere else it refuses requests until you tell it how to authenticate.</aside>
+</section>
+
+<section id="demo-2" class="live" data-transition="fade">
+<p class="eyebrow">LIVE · PART 2</p>
+<h1>Read the traces</h1>
+<p class="lede" style="margin-top:32px; width:1300px;">Four questions went in. Here is exactly what the agent did with each.</p>
+<div class="spacer"></div>
+<div class="steps">
+<div class="step"><p class="n">01</p><p class="t">Traces: one row per message</p></div>
+<div class="step"><p class="n">02</p><p class="t">Open “Break down”: six counts</p></div>
+<div class="step"><p class="n">03</p><p class="t">The tool call, in and out</p></div>
+<div class="step"><p class="n">04</p><p class="t">Interactions: the conversation</p></div>
+</div>
+<aside>Back to the browser, dashboard tab. Traces: four rows. Expand the Break down trace first: six count_issues calls, one per component, then render_ui. That is where the wrong total came from. Then the Assign #14 trace: the model call, then tool.find_users with team auth going in and Sofia coming back, and then no second tool call, because it had none to make. Show tokens and cost. Then Interactions, to show the same thing as a conversation.</aside>
+</section>
+
+<section id="why-evals" class="dark" data-transition="fade">
+<p class="eyebrow">EVALUATE</p>
+<div class="spacer"></div>
+<p class="quote">“It worked when I tried it” is a sample of one.</p>
+<p class="lede" style="margin-top:48px; width:1300px;">The questions worth testing are the ones people already asked. They are sitting in the traces.</p>
+<div class="spacer"></div>
+<aside>The turn of the talk. A model is not deterministic and neither are users, so trying it yourself proves very little. What you want is a suite of realistic messages you can replay whenever the instructions, the tools or the model change. The cheapest source of realistic messages is the conversations you just recorded.</aside>
+</section>
+
+<section id="scenarios" data-transition="fade">
+<p class="eyebrow">EVALUATE</p>
+<h2>A scenario is a message and what a good answer does</h2>
+<p class="code"><span class="c"># Backlog questions</span><br>
+What's urgent right now?&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; | tools: find_issues<br>
+Is there already an issue about gift cards?&#160; | tools: search_issues<br>
+<span class="c"># Changes</span><br>
+Assign #14 to whoever owns auth&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; | tools: update_issue<br>
+Close #19&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; | not_contains: I can't</p>
+<div class="spacer"></div>
+<div class="cols">
+<div class="col"><p class="small"><b>tools:</b> a passing answer calls at least one of these.</p></div>
+<div class="col"><p class="small"><b>contains / not_contains:</b> text the answer must or must not include.</p></div>
+<div class="col"><p class="small"><b>A judge</b> scores whether the task was done, for everything a rule cannot say.</p></div>
+</div>
+<aside>The format is one message per line with expectations after a pipe. Headings group them. You can paste this into the dashboard, keep it as YAML in the repository, or generate it. In the demo you will edit one of these lines live. Each run replays every scenario through the agent, fresh, and scores the result with rules first and a judge model second.</aside>
+</section>
+
+<section id="from-traces" data-transition="fade">
+<p class="eyebrow">EVALUATE</p>
+<h2>From conversations to a suite</h2>
+<div class="cards" style="gap:0;">
+<div class="card"><p class="tag">1</p><h3>People ask</h3><p class="body">In the app, in their own words.</p></div>
+<x-connector style="width:72px; align-self:center; color:#B92D2D; border-width:4px;"></x-connector>
+<div class="card"><p class="tag">2</p><h3>It is recorded</h3><p class="body">Messages, tool calls, answers.</p></div>
+<x-connector style="width:72px; align-self:center; color:#B92D2D; border-width:4px;"></x-connector>
+<div class="card"><p class="tag">3</p><h3>Messages become scenarios</h3><p class="body">The tools it called are the expectation.</p></div>
+<x-connector style="width:72px; align-self:center; color:#B92D2D; border-width:4px;"></x-connector>
+<div class="card"><p class="tag">4</p><h3>Every change replays them</h3><p class="body">New instructions, tools or model.</p></div>
+</div>
+<div class="spacer"></div>
+<p class="code">bin/rails tracker:evals:from_conversations<br>
+<span class="c"># Real conversations: 4 added, 0 updated, 0 unchanged (4 scenarios).</span></p>
+<aside>In the demo app, step 3 is a thirty-line Ruby class over the recorded conversations: every user message becomes a scenario, keyed by its text, and where the agent answered with tools, those tools become the expectation. A message it answered without tools carries no expectation and is left to the judge. Running it again only adds what is new.</aside>
+</section>
+
+<section id="wrong-chart" data-transition="fade">
+<p class="eyebrow">EVALUATE</p>
+<h2>It looked right. It was wrong.</h2>
+<div class="cols">
+<img src="assets/tracker-interface.png" alt="The tracker shows 19 open issues, while the agent's bar chart of open issues by component adds up to 17" style="width:1040px; height:585px; object-fit:contain; border-radius:16px; background:#F1E4D2;">
+<div class="col">
+<p class="stat">17 of 19</p>
+<p>The bars add up to 17. The page behind them says 19 are open.</p>
+<p class="soft">The trace shows why: one count per component, and nobody asked about issues with no component.</p>
+</div>
+</div>
+<aside>This is a real answer from Claude Sonnet, not a staged one. A polished chart is more convincing than a paragraph, which makes a wrong one worse. Nobody in a demo checks the arithmetic. The trace does: six count_issues calls, one per component name, then render_ui. The two issues with no component were never counted. In rehearsal the total was 17 three times running, and a smaller model took 25 calls and drew nothing. This is the failure we go on to fix.</aside>
+</section>
+
+<section id="faults" class="dark" data-transition="fade">
+<p class="eyebrow">EVALUATE</p>
+<h2>A failure comes with its fix</h2>
+<div class="cols">
+<img src="assets/evaluation-fix.png" alt="An evaluation run in the dashboard: three of four scenarios passed, and a What to fix card saying the agent was asked to change an issue and has no tool that can, suggesting update_issue" style="width:1040px; height:585px; object-fit:contain; border-radius:16px; background:#FBF5EC;">
+<div class="col">
+<p>Each shortfall gets <b>one fault</b>, most mechanical cause first:</p>
+<p class="small mono">tool_error<br>missing_capability<br>expected_tool_not_called<br>ungrounded_answer<br>forbidden_content<br>low_quality</p>
+<p class="soft">Faults are grouped across scenarios into the change each calls for.</p>
+</div>
+</div>
+<aside>A pass rate alone tells you nothing to do. The report assigns each failing scenario exactly one fault, groups the faults, and says what to change: a tool to enable, a sentence for the instructions. Here: the agent was asked to change an issue and has no tool that can. That is the gap from part 1, found from the conversation itself. Screenshot from a real run.</aside>
+</section>
+
+<section id="efficiency" data-transition="fade">
+<p class="eyebrow">EVALUATE</p>
+<h2>Traces show what to cut. Evals show it is safe.</h2>
+<div class="cards">
+<div class="card"><p class="tag">MODEL</p><h3>Is a smaller one enough?</h3><p class="body"><b>The trace shows</b> which model answered, how long it took, what it cost.</p><p class="body"><b>You try</b> a cheaper or local model on the same suite.</p></div>
+<div class="card"><p class="tag">CONTEXT</p><h3>What is the model reading?</h3><p class="body"><b>The trace shows</b> input tokens per call. Much of it is tool definitions, sent every time.</p><p class="body"><b>You try</b> fewer filters, fewer columns, fewer tools.</p></div>
+<div class="card"><p class="tag">COST</p><h3>What does a question cost?</h3><p class="body"><b>The trace shows</b> cost per interaction, and model time against tool time.</p><p class="body"><b>You read</b> cost per scenario beside the pass rate.</p></div>
+</div>
+<div class="spacer"></div>
+<p class="lede">Monitoring finds the waste in real traffic. The suite built from that traffic says whether the saving broke anything.</p>
+<aside>This is the reason to evaluate traces from monitoring and not a hand-written test list. Production traces tell you where the money and the tokens go on the questions people really ask: which model, how much context, what each answer costs. Each of those is a lever, and the next slide has one measured. Model: replay the suite under a cheaper one. Context: in Action Tracker the surprise was that most of the input is not the conversation, it is the tool definitions sent with every call. find_issues and count_issues accepted seven filters and the conversations used four; the list tools also returned every issue's full description. Trimming both took the tool schemas from about 12 KB to 8.5 KB and cut the suite's input by about a third in rehearsal, with every scenario still passing. Replace that figure with the one from your real run. Cost: the report puts cost per scenario next to pass rate, so you see the trade and not just the saving. The rule: never ship a saving the suite did not clear.</aside>
+</section>
+
+<section id="one-tool" class="dark" data-transition="fade">
+<p class="eyebrow">EVALUATE</p>
+<h2>One small tool, measured</h2>
+<table>
+<tr><th style="width:40%">“Break down the open issues by component”</th><th>Chart total, of 19</th><th>Tool calls</th><th>Time</th></tr>
+<tr><td>Sonnet 4.6, as built</td><td>17</td><td>7</td><td>about 7 s</td></tr>
+<tr><td>Haiku 5.5, as built</td><td>no chart</td><td>25 to 33</td><td>15 to 25 s</td></tr>
+<tr><td>Sonnet 4.6, with count_issues_by</td><td>19</td><td>2</td><td>about 6 s</td></tr>
+<tr><td>Haiku 5.5, with count_issues_by</td><td>19</td><td>3</td><td>about 3 s</td></tr>
+</table>
+<div class="spacer"></div>
+<p class="lede">The fix made the answer correct, and made the cheaper, faster model good enough.</p>
+<aside>Each row is the same question asked three times in rehearsal, through OpenRouter; every run in a row agreed on the total. Twenty lines of Ruby: one query that counts by group, including the group with no value. The point for anyone watching cost is the last row. Before the tool, the small model was unusable on this question. After it, the small model is right, and twice as fast as the large one. You only know that because the same suite ran against both. Re-measure on the day's models before quoting these.</aside>
+</section>
+
+<section id="compare" data-transition="fade">
+<p class="eyebrow">EVALUATE</p>
+<h2>The model lever: same suite, another model</h2>
+<p class="code">claude-haiku-4-5, gpt-4o-mini, ollama/qwen3:8b&#160;&#160;&#160;&#160; <span class="c"># the Compare models field</span></p>
+<div class="spacer"></div>
+<div class="cards">
+<div class="card"><p class="tag">PER MODEL</p><p class="body">Pass rate, latency, tokens and cost, on your scenarios.</p></div>
+<div class="card"><p class="tag">WITH AN INTERVAL</p><p class="body">Whether the gap between two models is bigger than the noise of the sample.</p></div>
+<div class="card"><p class="tag">A VERDICT</p><p class="body">The judge’s pick, with its reasoning. Never called a winner on one scenario’s difference.</p></div>
+</div>
+<aside>Because providers are configuration, the same suite replays under any model you have credentials for, including a local one through Ollama. The honest part is the interval: with four scenarios, almost no difference is real, and the report says so. This is how to answer whether the cheap model is good enough for your workload.</aside>
+</section>
+
+<section id="gate" class="dark" data-transition="fade">
+<p class="eyebrow">EVALUATE</p>
+<h2>Then it is a test</h2>
+<p class="file">test/evals/backlog_test.rb</p>
+<p class="code" style="margin-top:28px;">class BacklogEval &lt; ActiveAgent::Evals::TestCase<br>
+&#160;&#160;test "the backlog suite clears its pass gates" do<br>
+&#160;&#160;&#160;&#160;report = run_eval_suite "config/evals/backlog.yml",<br>
+&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;models: %w[claude-haiku-4-5] do |scenario, _spec|<br>
+&#160;&#160;&#160;&#160;&#160;&#160;BacklogAgent.with(question: scenario.prompt).ask<br>
+&#160;&#160;&#160;&#160;end<br>
+<br>
+&#160;&#160;&#160;&#160;assert_meets_pass_gates report<br>
+&#160;&#160;end<br>
+end</p>
+<div class="spacer"></div>
+<p class="code">activeagent evals run "Real conversations" --min-pass-rate 0.8&#160;&#160; <span class="c"># from CI, against a dashboard</span></p>
+<aside>Two ways to hold the line. In the test suite: evals are ordinary tests in test/evals, skipped unless EVALS is on, run with bin/rails test:evals. Or from CI with the command line, against a running dashboard: it exits non-zero when the run fails or passes below the bar.</aside>
+</section>
+
+<section id="demo-3" class="live" data-transition="fade">
+<p class="eyebrow">LIVE · PART 3</p>
+<h1>Evaluate what you just asked</h1>
+<p class="lede" style="margin-top:32px; width:1300px;">The four messages from part 1 become the suite. One of them should fail.</p>
+<div class="spacer"></div>
+<div class="steps">
+<div class="step"><p class="n">01</p><p class="t">Conversations become scenarios</p></div>
+<div class="step"><p class="n">02</p><p class="t">Run: two fail by rule</p></div>
+<div class="step"><p class="n">03</p><p class="t">What to fix: grant update_issue</p></div>
+<div class="step"><p class="n">04</p><p class="t">Reset, run again: one left</p></div>
+</div>
+<aside>Terminal: bin/rails tracker:evals:from_conversations. Browser: Evaluations, Real conversations, Edit scenarios: change two lines and save: Assign #14 expects update_issue, and Break down expects count_issues_by, a tool that does not exist yet. The trace recorded what the agent did; this is where you say what it should have done. Then Run 4 scenarios. Talk while it runs: each scenario is a fresh run of the agent, then judged. Those two fail by rule. Open What to fix: one item suggests update_issue, the other describes the missing counting tool. The first is a setting, the second is code. Agents, Issue Agent, Tools tab, click the update_issue row, Save Changes. Run bin/rails tracker:reset, then run again: the assignment scenario passes, plus one against the previous run, on a new version of the agent. The breakdown still fails; that is part 4. The other two are graded by a judge model and can go either way: read out what it says. Then show issue 14 in the tracker: assigned to Sofia, with a via-agent comment saying why. A replay is a real run, so reset the tracker afterwards.</aside>
+</section>
+
+<section id="demo-4" class="live" data-transition="fade">
+<p class="eyebrow">LIVE · PART 4</p>
+<h1>Improve it, open the PR</h1>
+<p class="lede" style="margin-top:32px; width:1300px;">The wrong chart needs code, not a setting. The platform writes the fix in a copy of the app, proves it on the same suite, and sends a pull request.</p>
+<div class="spacer"></div>
+<div class="steps">
+<div class="step"><p class="n">01</p><p class="t">A copy of the app, booted earlier</p></div>
+<div class="step"><p class="n">02</p><p class="t">The coding session: a counting tool</p></div>
+<div class="step"><p class="n">03</p><p class="t">Same suite, run against the copy: it passes</p></div>
+<div class="step"><p class="n">04</p><p class="t">Open draft PR, live</p></div>
+</div>
+<aside>Part 4 of the runbook. The slow steps were done before the talk: the sandbox is booted, the Claude Code session has finished, and the suite has run against the copy. On stage: show the finished session and its diff, a count_issues_by tool in app/agent_tools/issue_tools.rb. Show the run against the sandbox beside the one before it: the breakdown scenario passes, with two tool calls where there were seven. Then press Open draft PR, review the diff, publish, and switch to GitHub to show the pull request. Say plainly that the session ran earlier. If the session misbehaved, the count-issues-by branch holds the same change. If there is time, type a cheaper model into the models field and run against the sandbox again.</aside>
+</section>
+
+<section id="recap" data-transition="fade">
+<p class="eyebrow">WHAT YOU SAW</p>
+<h2>Build, observe, evaluate, in one Rails app</h2>
+<div class="cards">
+<div class="card"><p class="tag">BUILD</p><h3>Agents are controllers</h3><p class="body">Classes, actions and templates. Tools are Ruby with an allowlist.</p></div>
+<div class="card"><p class="tag">OBSERVE</p><h3>Generations are traces</h3><p class="body">Prompt, model call and every tool call, in an engine you mount.</p></div>
+<div class="card"><p class="tag">EVALUATE</p><h3>Conversations are tests</h3><p class="body">What users asked becomes the suite. It names the fix, and clears the saving.</p></div>
+</div>
+<div class="spacer"></div>
+<p class="lede">The agent earned its write access from evidence, then got more accurate and cheaper at once.</p>
+<aside>Close the loop. We added an agent to a boring app without changing how the app is built. We could see what it did. And the thing that told us what to change was not a hunch: it was the conversation, replayed. The last line is the one to land: grant capabilities because an evaluation asked for them.</aside>
+</section>
+
+<section id="closing" class="dark" data-transition="fade">
+<p class="eyebrow">WHERE WE STARTED · WHERE WE END</p>
+<div class="spacer"></div>
+<p class="quote fragment swap-old" data-fragment-index="1">Now agents are controllers.</p>
+<div class="fragment swap-new" data-fragment-index="1" style="position:relative; margin-top:32px;">
+<h1 style="width:1600px;">Now agents are evaluated continuously.</h1>
+<svg class="sparkle" aria-label="" width="64" height="64" viewBox="0 0 56 56" style="position:absolute; left:1500px; top:-36px; --i:0;"><path d="M28 0 L34 22 L56 28 L34 34 L28 56 L22 34 L0 28 L22 22 Z" fill="#E8C07A"/></svg>
+<svg class="sparkle" aria-label="" width="32" height="32" viewBox="0 0 56 56" style="position:absolute; left:1590px; top:60px; --i:2;"><path d="M28 0 L34 22 L56 28 L34 34 L28 56 L22 34 L0 28 L22 22 Z" fill="#EB5555"/></svg>
+<svg class="sparkle" aria-label="" width="36" height="36" viewBox="0 0 56 56" style="position:absolute; left:1130px; top:-52px; --i:3;"><path d="M28 0 L34 22 L56 28 L34 34 L28 56 L22 34 L0 28 L22 22 Z" fill="#E8C07A"/></svg>
+<svg class="sparkle" aria-label="" width="48" height="48" viewBox="0 0 56 56" style="position:absolute; left:1010px; top:236px; --i:1;"><path d="M28 0 L34 22 L56 28 L34 34 L28 56 L22 34 L0 28 L22 22 Z" fill="#EB5555"/></svg>
+<svg class="sparkle" aria-label="" width="28" height="28" viewBox="0 0 56 56" style="position:absolute; left:1380px; top:250px; --i:4;"><path d="M28 0 L34 22 L56 28 L34 34 L28 56 L22 34 L0 28 L22 22 Z" fill="#E8C07A"/></svg>
+<svg class="sparkle" aria-label="" width="24" height="24" viewBox="0 0 56 56" style="position:absolute; left:640px; top:250px; --i:2;"><path d="M28 0 L34 22 L56 28 L34 34 L28 56 L22 34 L0 28 L22 22 Z" fill="#E8C07A"/></svg>
+</div>
+<p class="lede fragment swap-new" data-fragment-index="1" style="margin-top:48px; width:1300px;">Every change to the instructions, the tools or the model is replayed against what users really asked, before it ships.</p>
+<div class="spacer"></div>
+<aside>The callback, and it is a click reveal. The slide arrives showing only the old line: now agents are controllers. Say it, pause, then click: the old line dims and the new one arrives with the sparkles. That got an agent into a Rails app; this is what lets you keep shipping it. An agent you can build is a demo. An agent whose every change is checked against real traffic is a feature. Stop talking for a beat after the click.</aside>
+</section>
+
+<section id="links" class="dark" data-transition="fade">
+<img src="assets/mascot.png" alt="" style="position:absolute; left:1312px; top:128px; width:480px; height:480px; object-fit:contain; background:#F5E6D3; border-radius:240px;">
+<p class="eyebrow">TRY IT</p>
+<h1 style="width:1100px;">bundle add activeagent</h1>
+<div class="spacer"></div>
+<div class="stack" style="gap:12px;">
+<p><b>Docs</b> · docs.activeagents.ai</p>
+<p><b>Code</b> · github.com/activeagents/activeagent</p>
+<p><b>Tonight’s demo</b> · github.com/TonsOfFun/action_tracker</p>
+<p class="soft">[Your name] · [where to find you]</p>
+</div>
+<aside>Questions. If someone asks whether the demo was scripted: the app, the tools, the dashboard and the evaluation are all real and in the repository; say which model you ran it on.</aside>
+</section>
+
+</div>
+<script>
+// Arrow keys or a click move through the deck; a slide's click steps
+// (class "fragment") are shown first. N shows the speaker notes.
+const slides = [...document.querySelectorAll("section")]
+let index = Math.max(0, slides.findIndex(slide => "#" + slide.id === location.hash))
+const show = () => {
+  slides.forEach((slide, i) => slide.classList.toggle("current", i === index))
+  history.replaceState(null, "", "#" + slides[index].id)
+}
+const pending = () => [...slides[index].querySelectorAll(".fragment:not(.visible)")]
+const forward = () => {
+  const waiting = pending()
+  if (waiting.length) {
+    const step = waiting[0].dataset.fragmentIndex
+    waiting.filter(el => el.dataset.fragmentIndex === step).forEach(el => el.classList.add("visible"))
+  } else if (index < slides.length - 1) { index += 1; show() }
+}
+const back = () => {
+  slides[index].querySelectorAll(".fragment").forEach(el => el.classList.remove("visible"))
+  if (index > 0) { index -= 1; show() }
+}
+const fit = () => {
+  const scale = Math.min(innerWidth / 1920, innerHeight / 1080)
+  document.getElementById("stage").style.transform = `translate(-50%, -50%) scale(${scale})`
+}
+addEventListener("keydown", event => {
+  if (["ArrowRight", "ArrowDown", " ", "PageDown"].includes(event.key)) forward()
+  if (["ArrowLeft", "ArrowUp", "PageUp"].includes(event.key)) back()
+  if (event.key.toLowerCase() === "n") document.body.classList.toggle("notes")
+})
+addEventListener("click", forward)
+addEventListener("resize", fit)
+fit(); show()
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<section id="efficiency" data-transition="fade">
+<p class="eyebrow">EVALUATE</p>
+<h2>Traces show what to cut. Evals show it is safe.</h2>
+<div class="cards">
+<div class="card"><p class="tag">MODEL</p><h3>Is a smaller one enough?</h3><p class="body"><b>The trace shows</b> which model answered, how long it took, what it cost.</p><p class="body"><b>You try</b> a cheaper or local model on the same suite.</p></div>
+<div class="card"><p class="tag">CONTEXT</p><h3>What is the model reading?</h3><p class="body"><b>The trace shows</b> input tokens per call. Much of it is tool definitions, sent every time.</p><p class="body"><b>You try</b> fewer filters, fewer columns, fewer tools.</p></div>
+<div class="card"><p class="tag">COST</p><h3>What does a question cost?</h3><p class="body"><b>The trace shows</b> cost per interaction, and model time against tool time.</p><p class="body"><b>You read</b> cost per scenario beside the pass rate.</p></div>
+</div>
+<div class="spacer"></div>
+<p class="lede">Monitoring finds the waste in real traffic. The suite built from that traffic says whether the saving broke anything.</p>
+<aside>This is the reason to evaluate traces from monitoring and not a hand-written test list. Production traces tell you where the money and the tokens go on the questions people really ask: which model, how much context, what each answer costs. Each of those is a lever, and the next slide has one measured. Model: replay the suite under a cheaper one. Context: in Action Tracker the surprise was that most of the input is not the conversation, it is the tool definitions sent with every call. find_issues and count_issues accepted seven filters and the conversations used four; the list tools also returned every issue's full description. Trimming both took the tool schemas from about 12 KB to 8.5 KB and cut the suite's input by about a third in rehearsal, with every scenario still passing. Replace that figure with the one from your real run. Cost: the report puts cost per scenario next to pass rate, so you see the trade and not just the saving. The rule: never ship a saving the suite did not clear.</aside>
+</section>

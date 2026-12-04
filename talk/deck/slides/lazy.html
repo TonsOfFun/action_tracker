@@ -1,0 +1,11 @@
+<section id="lazy" data-transition="fade">
+<p class="eyebrow">THE FRAMEWORK · 3 OF 4</p>
+<h2>Nothing runs until you say so</h2>
+<p class="code">generation = DigestAgent.with(issues: Issue.active).weekly&#160;&#160; <span class="c"># nothing has run yet</span><br>
+<br>
+generation.generate_now&#160;&#160;&#160;&#160; <span class="c"># now, in this process</span><br>
+generation.prompt_later&#160;&#160;&#160;&#160; <span class="c"># later, through Active Job</span></p>
+<div class="spacer"></div>
+<p class="lede">The same shape as a mailer: build the message, then decide how it is delivered.</p>
+<aside>Calling the action returns a generation, which is a description of the work. generate_now runs it inline. prompt_later enqueues it on whatever Active Job backend you already run. That is the whole async story: no new queue, no new worker.</aside>
+</section>
