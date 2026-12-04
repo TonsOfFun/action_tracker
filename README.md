@@ -16,6 +16,8 @@ Everything in it is fictional: the team, the backlog, the shop.
   buttons, not only text (`app/models/assistant.rb`,
   `app/controllers/assistant_messages_controller.rb`).
 
+The slides for the talk this app was built for are in [`talk/`](talk/).
+
 ## Setup
 
 ```bash

@@ -1,0 +1,13 @@
+<section id="demo-3" class="live" data-transition="fade">
+<p class="eyebrow">LIVE · PART 3</p>
+<h1>Evaluate what you just asked</h1>
+<p class="lede" style="margin-top:32px; width:1300px;">The four messages from part 1 become the suite. One of them should fail.</p>
+<div class="spacer"></div>
+<div class="steps">
+<div class="step"><p class="n">01</p><p class="t">Conversations become scenarios</p></div>
+<div class="step"><p class="n">02</p><p class="t">Run: two fail by rule</p></div>
+<div class="step"><p class="n">03</p><p class="t">What to fix: grant update_issue</p></div>
+<div class="step"><p class="n">04</p><p class="t">Reset, run again: one left</p></div>
+</div>
+<aside>Terminal: bin/rails tracker:evals:from_conversations. Browser: Evaluations, Real conversations, Edit scenarios: change two lines and save: Assign #14 expects update_issue, and Break down expects count_issues_by, a tool that does not exist yet. The trace recorded what the agent did; this is where you say what it should have done. Then Run 4 scenarios. Talk while it runs: each scenario is a fresh run of the agent, then judged. Those two fail by rule. Open What to fix: one item suggests update_issue, the other describes the missing counting tool. The first is a setting, the second is code. Agents, Issue Agent, Tools tab, click the update_issue row, Save Changes. Run bin/rails tracker:reset, then run again: the assignment scenario passes, plus one against the previous run, on a new version of the agent. The breakdown still fails; that is part 4. The other two are graded by a judge model and can go either way: read out what it says. Then show issue 14 in the tracker: assigned to Sofia, with a via-agent comment saying why. A replay is a real run, so reset the tracker afterwards.</aside>
+</section>

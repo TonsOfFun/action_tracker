@@ -1,0 +1,29 @@
+{
+  "v": 5,
+  "createdOnFiles": {"v": 1, "at": "2026-11-24T12:00:00Z"},
+  "lists": "css",
+  "format": {"v": 1, "shared": ["project/deck.css"]},
+  "title": "From agent traces to agent evals",
+  "cover": "cover",
+  "order": [
+    "cover", "rails-shape", "agent-controller", "tools-methods", "lazy", "providers",
+    "demo-app", "demo-1",
+    "traces", "engine", "demo-2",
+    "why-evals", "scenarios", "from-traces", "wrong-chart", "faults", "efficiency", "one-tool", "compare", "gate", "demo-3", "demo-4",
+    "recap", "closing", "links"
+  ],
+  "sections": {
+    "open": {"description": "Rails already has the shape an AI feature needs; agents are controllers.", "start": "cover"},
+    "framework": {"description": "The framework in four ideas: agents, tools, lazy generations, swappable providers.", "start": "agent-controller"},
+    "demo-build": {"description": "The demo app, and building an agent for it live.", "start": "demo-app"},
+    "observe": {"description": "Every generation is a trace, shown by a dashboard that is a Rails engine.", "start": "traces"},
+    "evaluate": {"description": "Turning real conversations into an evaluation suite, fixing what it finds, gating on it.", "start": "why-evals"},
+    "close": {"description": "Recap and where to get it.", "start": "recap"}
+  },
+  "faces": {
+    "space-grotesk": {"family": "Space Grotesk", "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap"},
+    "inter": {"family": "Inter", "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap"},
+    "jetbrains-mono": {"family": "JetBrains Mono", "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;700&display=swap"}
+  },
+  "designSystems": []
+}

@@ -1,0 +1,15 @@
+<section id="engine" data-transition="fade">
+<p class="eyebrow">OBSERVE</p>
+<h2>The dashboard is a Rails engine</h2>
+<p class="code">bundle add activeagent actionagent<br>
+bin/rails generate active_agent:install<br>
+bin/rails generate action_agent:install<br>
+bin/rails db:migrate&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="c"># then open /activeagents</span></p>
+<div class="spacer"></div>
+<div class="cards">
+<div class="card"><p class="tag">IN YOUR APP</p><p class="body">Mounted like any engine. Traces are rows in your own database.</p></div>
+<div class="card"><p class="tag">NO JS BUILD</p><p class="body">The interface ships prebuilt in the gem.</p></div>
+<div class="card"><p class="tag">OR SEND THEM OUT</p><p class="body">Point telemetry at an endpoint instead, and keep the app free of the dashboard.</p></div>
+</div>
+<aside>Two gems. activeagent is the framework and has no Active Record dependency. actionagent is the dashboard: a mountable engine with its own migrations. In development it is open; anywhere else it refuses requests until you tell it how to authenticate.</aside>
+</section>

@@ -1,0 +1,20 @@
+<section id="tools-methods" class="dark" data-transition="fade">
+<p class="eyebrow">THE FRAMEWORK · 2 OF 4</p>
+<h2>A tool is Ruby the model may call</h2>
+<p class="file">app/agent_tools/issue_tools.rb</p>
+<p class="code" style="margin-top:28px;">class IssueTools &lt; ActiveAgent::SchemaTools<br>
+&#160;&#160;model Issue<br>
+<br>
+&#160;&#160;filterable :status, :priority, :component, :assignee_id&#160;&#160; <span class="c"># the only columns a filter may name</span><br>
+&#160;&#160;returns&#160;&#160;&#160; :id, :title, :status, :priority, :assignee_id&#160; <span class="c"># the only columns ever read back</span><br>
+end<br>
+<br>
+IssueTools.tool_names&#160; <span class="c"># =&gt; ["find_issues", "count_issues", "get_issue"]</span></p>
+<div class="spacer"></div>
+<div class="cols">
+<div class="col"><p class="small"><b>Allowlists reject.</b> A filter on an undeclared column is an error the model can act on.</p></div>
+<div class="col"><p class="small"><b>Results are capped.</b> 25 rows by default, with a truncated flag.</p></div>
+<div class="col"><p class="small"><b>The scope is yours.</b> Reads go through the relation you name for the acting user.</p></div>
+</div>
+<aside>A plain tool is a hash describing a method, and the method. This is the version I will use tonight: a fixed roster of read tools generated from one model. The point of the two declarations is that what an agent may see is a decision you review, like strong parameters. Anything hand-written, like a text search or an update, is one more method on the same class.</aside>
+</section>

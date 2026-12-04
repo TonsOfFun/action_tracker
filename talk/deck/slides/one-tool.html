@@ -1,0 +1,14 @@
+<section id="one-tool" class="dark" data-transition="fade">
+<p class="eyebrow">EVALUATE</p>
+<h2>One small tool, measured</h2>
+<table>
+<tr><th style="width:40%">“Break down the open issues by component”</th><th>Chart total, of 19</th><th>Tool calls</th><th>Time</th></tr>
+<tr><td>Sonnet 4.6, as built</td><td>17</td><td>7</td><td>about 7 s</td></tr>
+<tr><td>Haiku 5.5, as built</td><td>no chart</td><td>25 to 33</td><td>15 to 25 s</td></tr>
+<tr><td>Sonnet 4.6, with count_issues_by</td><td>19</td><td>2</td><td>about 6 s</td></tr>
+<tr><td>Haiku 5.5, with count_issues_by</td><td>19</td><td>3</td><td>about 3 s</td></tr>
+</table>
+<div class="spacer"></div>
+<p class="lede">The fix made the answer correct, and made the cheaper, faster model good enough.</p>
+<aside>Each row is the same question asked three times in rehearsal, through OpenRouter; every run in a row agreed on the total. Twenty lines of Ruby: one query that counts by group, including the group with no value. The point for anyone watching cost is the last row. Before the tool, the small model was unusable on this question. After it, the small model is right, and twice as fast as the large one. You only know that because the same suite ran against both. Re-measure on the day's models before quoting these.</aside>
+</section>

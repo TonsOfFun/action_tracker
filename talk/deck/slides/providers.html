@@ -1,0 +1,24 @@
+<section id="providers" data-transition="fade">
+<p class="eyebrow">THE FRAMEWORK · 4 OF 4</p>
+<h2>The model is configuration</h2>
+<div class="cols">
+<div class="col-wide">
+<p class="file">config/active_agent.yml</p>
+<p class="code">development:<br>
+&#160;&#160;anthropic:<br>
+&#160;&#160;&#160;&#160;service: "Anthropic"<br>
+&#160;&#160;&#160;&#160;access_token: &lt;%= ENV["ANTHROPIC_API_KEY"] %&gt;<br>
+&#160;&#160;&#160;&#160;model: "claude-haiku-4-5"<br>
+&#160;&#160;openai:<br>
+&#160;&#160;&#160;&#160;service: "OpenAI"<br>
+&#160;&#160;&#160;&#160;access_token: &lt;%= ENV["OPENAI_API_KEY"] %&gt;<br>
+&#160;&#160;&#160;&#160;model: "gpt-4o-mini"</p>
+</div>
+<div class="col">
+<h3>One agent, any of them</h3>
+<p class="soft">Anthropic, OpenAI, Ollama, OpenRouter, Bedrock, Gemini, and RubyLLM for the rest.</p>
+<p class="soft">Precedence: the call, then the agent class, then this file.</p>
+</div>
+</div>
+<aside>Providers are adapters. The agent says generate_with :anthropic; what that means is in a YAML file per environment, the way database.yml works. Swapping a model is a config change, which matters later tonight when we run the same evaluation against two of them.</aside>
+</section>

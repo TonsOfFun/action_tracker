@@ -1,0 +1,13 @@
+<section id="wrong-chart" data-transition="fade">
+<p class="eyebrow">EVALUATE</p>
+<h2>It looked right. It was wrong.</h2>
+<div class="cols">
+<img src="/_blob/f87392555400addc728361223770445d" alt="The tracker shows 19 open issues, while the agent's bar chart of open issues by component adds up to 17" style="width:1040px; height:585px; object-fit:contain; border-radius:16px; background:#F1E4D2;">
+<div class="col">
+<p class="stat">17 of 19</p>
+<p>The bars add up to 17. The page behind them says 19 are open.</p>
+<p class="soft">The trace shows why: one count per component, and nobody asked about issues with no component.</p>
+</div>
+</div>
+<aside>This is a real answer from Claude Sonnet, not a staged one. A polished chart is more convincing than a paragraph, which makes a wrong one worse. Nobody in a demo checks the arithmetic. The trace does: six count_issues calls, one per component name, then render_ui. The two issues with no component were never counted. In rehearsal the total was 17 three times running, and a smaller model took 25 calls and drew nothing. This is the failure we go on to fix.</aside>
+</section>

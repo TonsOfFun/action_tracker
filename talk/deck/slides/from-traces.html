@@ -1,0 +1,17 @@
+<section id="from-traces" data-transition="fade">
+<p class="eyebrow">EVALUATE</p>
+<h2>From conversations to a suite</h2>
+<div class="cards" style="gap:0;">
+<div class="card"><p class="tag">1</p><h3>People ask</h3><p class="body">In the app, in their own words.</p></div>
+<x-connector style="width:72px; align-self:center; color:#B92D2D; border-width:4px;"></x-connector>
+<div class="card"><p class="tag">2</p><h3>It is recorded</h3><p class="body">Messages, tool calls, answers.</p></div>
+<x-connector style="width:72px; align-self:center; color:#B92D2D; border-width:4px;"></x-connector>
+<div class="card"><p class="tag">3</p><h3>Messages become scenarios</h3><p class="body">The tools it called are the expectation.</p></div>
+<x-connector style="width:72px; align-self:center; color:#B92D2D; border-width:4px;"></x-connector>
+<div class="card"><p class="tag">4</p><h3>Every change replays them</h3><p class="body">New instructions, tools or model.</p></div>
+</div>
+<div class="spacer"></div>
+<p class="code">bin/rails tracker:evals:from_conversations<br>
+<span class="c"># Real conversations: 4 added, 0 updated, 0 unchanged (4 scenarios).</span></p>
+<aside>In the demo app, step 3 is a thirty-line Ruby class over the recorded conversations: every user message becomes a scenario, keyed by its text, and where the agent answered with tools, those tools become the expectation. A message it answered without tools carries no expectation and is left to the judge. Running it again only adds what is new.</aside>
+</section>
