@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_24_011676) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_235233) do
   create_table "active_agent_agent_contexts", force: :cascade do |t|
     t.string "agent_name", null: false
     t.string "action_name", null: false
@@ -105,9 +105,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_011676) do
     t.bigint "agent_version_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "execution_token"
+    t.datetime "execution_expires_at"
     t.index ["agent_id"], name: "index_active_agent_agent_runs_on_agent_id"
     t.index ["agent_version_id"], name: "index_active_agent_agent_runs_on_agent_version_id"
     t.index ["created_at"], name: "index_active_agent_agent_runs_on_created_at"
+    t.index ["status", "execution_expires_at"], name: "index_active_agent_agent_runs_on_status_and_lease"
     t.index ["trace_id"], name: "index_active_agent_agent_runs_on_trace_id"
   end
 
@@ -281,9 +284,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_011676) do
     t.bigint "account_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "code_session_id"
     t.index ["account_id"], name: "index_active_agent_draft_pull_requests_on_account"
+    t.index ["code_session_id"], name: "index_active_agent_draft_pull_requests_on_code_session_id"
     t.index ["sandbox_session_id"], name: "index_active_agent_draft_pull_requests_on_sandbox_session"
     t.index ["user_id"], name: "index_active_agent_draft_pull_requests_on_user"
+  end
+
+  create_table "active_agent_evaluation_annotations", force: :cascade do |t|
+    t.integer "evaluation_scenario_result_id", null: false
+    t.string "request_key", limit: 64, null: false
+    t.string "purpose", limit: 16, null: false
+    t.string "message_key"
+    t.string "message_label"
+    t.string "user_reference"
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["evaluation_scenario_result_id", "request_key"], name: "index_eval_annotations_on_result_and_key", unique: true
   end
 
   create_table "active_agent_evaluation_runs", force: :cascade do |t|
@@ -470,6 +488,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_011676) do
     t.text "comment"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "source", limit: 16, default: "end_user", null: false
+    t.string "signal", limit: 64
+    t.bigint "reviewer_id"
+    t.index ["source", "rating"], name: "index_feedback_on_source_and_rating"
     t.index ["telemetry_trace_id", "feedback_id"], name: "index_feedback_on_trace_and_feedback_id", unique: true
     t.index ["telemetry_trace_id"], name: "index_active_agent_interaction_feedbacks_on_telemetry_trace_id"
   end
@@ -804,6 +826,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_011676) do
     t.index ["handle"], name: "index_users_on_handle", unique: true
   end
 
+  add_foreign_key "active_agent_draft_pull_requests", "active_agent_code_sessions", column: "code_session_id", on_delete: :nullify
+  add_foreign_key "active_agent_evaluation_annotations", "active_agent_evaluation_scenario_results", column: "evaluation_scenario_result_id", on_delete: :cascade
   add_foreign_key "active_agent_interaction_feedbacks", "active_agent_telemetry_traces", column: "telemetry_trace_id", on_delete: :cascade
   add_foreign_key "comments", "issues"
   add_foreign_key "comments", "users", column: "author_id"

@@ -2,12 +2,12 @@
 <p class="eyebrow">EVALUATE</p>
 <h2>A failure comes with its fix</h2>
 <div class="cols">
-<img src="/_blob/590440f6cae52e6f862c6d91408e51cd" alt="An evaluation run in the dashboard: three of four scenarios passed, and a What to fix card saying the agent was asked to change an issue and has no tool that can, suggesting update_issue" style="width:1040px; height:585px; object-fit:contain; border-radius:16px; background:#FBF5EC;">
+<img src="/_blob/36820e69a4a7c2268b63c9f16c9267a6" alt="A scenario's own page in the dashboard: Break down the open issues by component, to pass a call to count_issues_by, failed and still failing since run 1, with count_issues called six times and a suggested count_issues_by tool" style="width:1040px; height:585px; object-fit:contain; border-radius:16px; background:#FBF5EC;">
 <div class="col">
-<p>Each shortfall gets <b>one fault</b>, most mechanical cause first:</p>
-<p class="small mono">tool_error<br>missing_capability<br>expected_tool_not_called<br>ungrounded_answer<br>forbidden_content<br>low_quality</p>
-<p class="soft">Faults are grouped across scenarios into the change each calls for.</p>
+<p>Every scenario has <b>its own page</b>: what a pass needs, and what happened.</p>
+<p class="small">Findings come in plain words:<br><b>skipped a tool</b> it was expected to use<br><b>could not do it</b><br>the answer was <b>not good enough</b></p>
+<p class="soft">Each carries a suggested fix, and a path from that fix to a draft pull request.</p>
 </div>
 </div>
-<aside>A pass rate alone tells you nothing to do. The report assigns each failing scenario exactly one fault, groups the faults, and says what to change: a tool to enable, a sentence for the instructions. Here: the agent was asked to change an issue and has no tool that can. That is the gap from part 1, found from the conversation itself. Screenshot from a real run.</aside>
+<aside>A pass rate alone tells you nothing to do. Open the failing scenario. To pass: a call to count_issues_by. What happened: count_issues six times, then the chart. Still failing since run one. And the suggested fix, written out: add a tool that counts by a grouping field in one call. That is the wrong chart from part 1, found from the conversation itself and turned into a piece of work. From this page a reviewer can also annotate a turn or the whole replay, and the finding links to a draft pull request. Screenshot from a real run.</aside>
 </section>

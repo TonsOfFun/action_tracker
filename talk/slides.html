@@ -350,7 +350,7 @@ Close #19&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160
 <div class="col"><p class="small"><b>contains / not_contains:</b> text the answer must or must not include.</p></div>
 <div class="col"><p class="small"><b>A judge</b> scores whether the task was done, for everything a rule cannot say.</p></div>
 </div>
-<aside>The format is one message per line with expectations after a pipe. Headings group them. You can paste this into the dashboard, keep it as YAML in the repository, or generate it. In the demo you will edit one of these lines live. Each run replays every scenario through the agent, fresh, and scores the result with rules first and a judge model second.</aside>
+<aside>The format is one message per line with expectations after a pipe. Headings group them. You can paste this into the dashboard, keep it as YAML in the repository, or generate it. In the demo you will edit two of these lines live. The report shows the same thing in two columns: the user asks, and a pass needs. Each run replays every scenario through the agent, fresh, and scores the result with rules first and a judge model second.</aside>
 </section>
 
 <section id="from-traces" data-transition="fade">
@@ -385,18 +385,45 @@ Close #19&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160
 <aside>This is a real answer from Claude Sonnet, not a staged one. A polished chart is more convincing than a paragraph, which makes a wrong one worse. Nobody in a demo checks the arithmetic. The trace does: six count_issues calls, one per component name, then render_ui. The two issues with no component were never counted. In rehearsal the total was 17 three times running, and a smaller model took 25 calls and drew nothing. This is the failure we go on to fix.</aside>
 </section>
 
+<section id="report" data-transition="fade">
+<p class="eyebrow">EVALUATE</p>
+<h2>One report per run</h2>
+<div class="cols">
+<img src="assets/evaluation-report.png" alt="An evaluation report in the dashboard: 3 of 4 replays passed, a run comparison from 25 percent to 75 percent marked improved 50 percentage points with 2 newly passing, and a finding that the agent skipped a tool it was expected to use" style="width:1040px; height:585px; object-fit:contain; border-radius:16px; background:#F1E4D2;">
+<div class="col">
+<p><b>What passed.</b> The headline is a sentence, with what the run took and cost.</p>
+<p><b>What changed.</b> Each replay is matched to the last comparable run: newly passing, newly failing.</p>
+<p><b>What to do.</b> Findings in plain words, each with a suggested fix.</p>
+</div>
+</div>
+<aside>This is the evaluation report as of Active Agent 1.10, from a real run of tonight's demo. Read it top to bottom. Three of four replays passed. Against the run before it, that is up fifty points: two newly passing, none newly failing, and it says the agent moved from version one to version two in between. Then what it found: the agent skipped a tool it was expected to use. The comparison is the part to dwell on. A pass rate is a number; newly failing is a regression you can name.</aside>
+</section>
+
 <section id="faults" class="dark" data-transition="fade">
 <p class="eyebrow">EVALUATE</p>
 <h2>A failure comes with its fix</h2>
 <div class="cols">
-<img src="assets/evaluation-fix.png" alt="An evaluation run in the dashboard: three of four scenarios passed, and a What to fix card saying the agent was asked to change an issue and has no tool that can, suggesting update_issue" style="width:1040px; height:585px; object-fit:contain; border-radius:16px; background:#FBF5EC;">
+<img src="assets/scenario-page.png" alt="A scenario's own page in the dashboard: Break down the open issues by component, to pass a call to count_issues_by, failed and still failing since run 1, with count_issues called six times and a suggested count_issues_by tool" style="width:1040px; height:585px; object-fit:contain; border-radius:16px; background:#FBF5EC;">
 <div class="col">
-<p>Each shortfall gets <b>one fault</b>, most mechanical cause first:</p>
-<p class="small mono">tool_error<br>missing_capability<br>expected_tool_not_called<br>ungrounded_answer<br>forbidden_content<br>low_quality</p>
-<p class="soft">Faults are grouped across scenarios into the change each calls for.</p>
+<p>Every scenario has <b>its own page</b>: what a pass needs, and what happened.</p>
+<p class="small">Findings come in plain words:<br><b>skipped a tool</b> it was expected to use<br><b>could not do it</b><br>the answer was <b>not good enough</b></p>
+<p class="soft">Each carries a suggested fix, and a path from that fix to a draft pull request.</p>
 </div>
 </div>
-<aside>A pass rate alone tells you nothing to do. The report assigns each failing scenario exactly one fault, groups the faults, and says what to change: a tool to enable, a sentence for the instructions. Here: the agent was asked to change an issue and has no tool that can. That is the gap from part 1, found from the conversation itself. Screenshot from a real run.</aside>
+<aside>A pass rate alone tells you nothing to do. Open the failing scenario. To pass: a call to count_issues_by. What happened: count_issues six times, then the chart. Still failing since run one. And the suggested fix, written out: add a tool that counts by a grouping field in one call. That is the wrong chart from part 1, found from the conversation itself and turned into a piece of work. From this page a reviewer can also annotate a turn or the whole replay, and the finding links to a draft pull request. Screenshot from a real run.</aside>
+</section>
+
+<section id="review" data-transition="fade">
+<p class="eyebrow">EVALUATE</p>
+<h2>People stay in the loop</h2>
+<div class="cards">
+<div class="card"><p class="tag">NEEDS ATTENTION</p><h3>Which traces went badly</h3><p class="body">A thumbs-down, a regenerated answer or a failure ranks a trace for review, grouped by user and session.</p></div>
+<div class="card"><p class="tag">ANNOTATE</p><h3>Say what was wrong</h3><p class="body">A reviewer marks a trace good or bad, and annotates a turn or a whole replay on the scenario’s page.</p></div>
+<div class="card"><p class="tag">JUDGE VS. PEOPLE</p><h3>Check the judge</h3><p class="body">The judge model is scored against those human ratings: where it is lenient, where it is strict, and a reworded criterion to try.</p></div>
+</div>
+<div class="spacer"></div>
+<p class="lede">A judge model is an opinion. Rules and people are what you calibrate it against.</p>
+<aside>New in Active Agent 1.10, and it answers the obvious objection to all of this: who checks the judge? In rehearsal the judge model was noisy. The same answer passed on one run and failed the next, once for adding a table column the instructions had not asked for. Three things keep it honest. Feedback from users, explicit or implied, ranks the traces worth a person's time. A reviewer's mark and annotation are recorded against the trace and the replay. And the judge itself is evaluated: how often it agrees with people, and how to reword a criterion where it does not. I have not shown these live; they need real feedback data to be worth looking at.</aside>
 </section>
 
 <section id="efficiency" data-transition="fade">
@@ -467,10 +494,10 @@ end</p>
 <div class="steps">
 <div class="step"><p class="n">01</p><p class="t">Conversations become scenarios</p></div>
 <div class="step"><p class="n">02</p><p class="t">Run: two fail by rule</p></div>
-<div class="step"><p class="n">03</p><p class="t">What to fix: grant update_issue</p></div>
+<div class="step"><p class="n">03</p><p class="t">What we found: grant update_issue</p></div>
 <div class="step"><p class="n">04</p><p class="t">Reset, run again: one left</p></div>
 </div>
-<aside>Terminal: bin/rails tracker:evals:from_conversations. Browser: Evaluations, Real conversations, Edit scenarios: change two lines and save: Assign #14 expects update_issue, and Break down expects count_issues_by, a tool that does not exist yet. The trace recorded what the agent did; this is where you say what it should have done. Then Run 4 scenarios. Talk while it runs: each scenario is a fresh run of the agent, then judged. Those two fail by rule. Open What to fix: one item suggests update_issue, the other describes the missing counting tool. The first is a setting, the second is code. Agents, Issue Agent, Tools tab, click the update_issue row, Save Changes. Run bin/rails tracker:reset, then run again: the assignment scenario passes, plus one against the previous run, on a new version of the agent. The breakdown still fails; that is part 4. The other two are graded by a judge model and can go either way: read out what it says. Then show issue 14 in the tracker: assigned to Sofia, with a via-agent comment saying why. A replay is a real run, so reset the tracker afterwards.</aside>
+<aside>Terminal: bin/rails tracker:evals:from_conversations. Browser: Evaluations, Real conversations, Edit scenarios: change two lines and save: Assign #14 expects update_issue, and Break down expects count_issues_by, a tool that does not exist yet. The trace recorded what the agent did; this is where you say what it should have done. Then Run 4 scenarios. Talk while it runs: each scenario is a fresh run of the agent, then judged. Those two fail by rule. Read the headline sentence, then What we found: one finding says the agent could not assign and suggests update_issue, the other says it skipped a tool it was expected to use and describes the missing counting tool. The first is a setting, the second is code. Agents, Issue Agent, Tools tab, click the update_issue row, Save Changes. Run bin/rails tracker:reset, then run again and read the Run comparison card: the pass rate up against run one, the assignment scenario newly passing, nothing newly failing, agent version one to version two. In rehearsal this went from one of four to three of four. The breakdown still fails; that is part 4. The other two are graded by a judge model and can go either way: read out what it says. Then show issue 14 in the tracker: assigned to Sofia, with a via-agent comment saying why. A replay is a real run, so reset the tracker afterwards.</aside>
 </section>
 
 <section id="demo-4" class="live" data-transition="fade">
@@ -484,7 +511,7 @@ end</p>
 <div class="step"><p class="n">03</p><p class="t">Same suite, run against the copy: it passes</p></div>
 <div class="step"><p class="n">04</p><p class="t">Open draft PR, live</p></div>
 </div>
-<aside>Part 4 of the runbook. The slow steps were done before the talk: the sandbox is booted, the Claude Code session has finished, and the suite has run against the copy. On stage: show the finished session and its diff, a count_issues_by tool in app/agent_tools/issue_tools.rb. Show the run against the sandbox beside the one before it: the breakdown scenario passes, with two tool calls where there were seven. Then press Open draft PR, review the diff, publish, and switch to GitHub to show the pull request. Say plainly that the session ran earlier. If the session misbehaved, the count-issues-by branch holds the same change. If there is time, type a cheaper model into the models field and run against the sandbox again.</aside>
+<aside>Part 4 of the runbook. The slow steps were done before the talk, starting from the Draft PR link on the counting-tool finding: the sandbox is booted, the coding session has finished, and the suite has run against the copy. On stage: show the finished session and its diff, a count_issues_by tool in app/agent_tools/issue_tools.rb. Show the run against the sandbox beside the one before it: the breakdown scenario passes, with two tool calls where there were seven. Then press Open draft PR, review the diff, publish, and switch to GitHub to show the pull request. Say plainly that the session ran earlier. If the session misbehaved, the count-issues-by branch holds the same change. If there is time, type a cheaper model into the models field and run against the sandbox again.</aside>
 </section>
 
 <section id="recap" data-transition="fade">
