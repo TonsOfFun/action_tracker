@@ -17,7 +17,8 @@ ASSETS = {
   "eadbd4b154fde8e3c8114197d6834e8f" => "assets/mascot.png",
   "f87392555400addc728361223770445d" => "assets/tracker-interface.png",
   "fc04ab2e028028e600158e058b6a762d" => "assets/trace.png",
-  "590440f6cae52e6f862c6d91408e51cd" => "assets/evaluation-fix.png"
+  "b75c0ef3ff6e4cb55f01767356f3f498" => "assets/evaluation-report.png",
+  "36820e69a4a7c2268b63c9f16c9267a6" => "assets/scenario-page.png"
 }.freeze
 
 deck = JSON.parse(File.read(File.join(ROOT, "deck/deck.json"), encoding: "UTF-8"))

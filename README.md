@@ -34,9 +34,12 @@ The agent can also run through OpenRouter: put `OPENROUTER_API_KEY` in
 `.env`, pick the Openrouter provider in the builder and a model such as
 `anthropic/claude-sonnet-4.6`.
 
-The evaluation in part 3 depends on a judge fix that ships in activeagent
-1.9.10 (the judge is shown the tools behind an answer). Until that release,
-run against a checkout of the framework that has it:
+The app runs on activeagent and actionagent 1.10. The evaluation in part 3
+also depends on a judge fix that is not in a release yet (the judge is shown
+the tools behind an answer; without it, correct answers read from a tool are
+graded as guesses). It is on the `claude/laughing-cray-27f7lh` branch of
+activeagents/activeagent. Until it ships, run against a checkout of that
+branch:
 
 ```bash
 ACTIVEAGENT_PATH=../activeagent bundle install
@@ -132,16 +135,20 @@ those runs.
    that does not exist yet: a single call that counts by group. **Save
    scenarios**.
 3. **Run 4 scenarios**. Each scenario is replayed through the agent and
-   judged. Those two fail, by rule, every time. Open **What to fix**: one
-   item suggests `update_issue`, the other describes the missing
-   `count_issues_by` tool. The first is a setting; the second is code, and
+   judged. Those two fail, by rule, every time. The report opens on a
+   sentence ("1 of 4 replays passed" in rehearsal). Under **What we found**,
+   one finding says the agent could not assign and suggests `update_issue`,
+   and one says it skipped a tool it was expected to use and describes the
+   missing `count_issues_by` tool. Open that scenario's row to see its own
+   page: what a pass needs, and `count_issues` called six times. The first is a setting; the second is code, and
    is part 4.
 4. **Agents** → *Issue Agent* → the **Tools** tab. Click the `update_issue`
    row to switch it on, then **Save Changes**. (The Approval column on the
    same row is where a tool can be held for a person to approve each call.)
 5. Run `bin/rails tracker:reset` in the terminal, then **Run 4 scenarios**
-   again: the assignment scenario now passes, `+1 passed` against the
-   previous run, marked as a new version of the agent. In the tracker, #14 now belongs to Sofia, with a *via agent* comment
+   again. Read the **Run comparison** card: the pass rate against run #1,
+   what is newly passing and newly failing, and the agent's version before
+   and after. In rehearsal it went from 25% to 75%, two newly passing. In the tracker, #14 now belongs to Sofia, with a *via agent* comment
    saying why.
 6. If there is time and a second key: type another model into the models
    field (`gpt-4o-mini`) and run once more to compare the two.
@@ -181,9 +188,9 @@ model good enough for this question. Measure again on the day's model.
 1. **Projects** → **New Project** → pick this repository. The dashboard
    clones it and boots a second copy of the app beside itself: a checkout
    sandbox. The first boot runs `bundle install`.
-2. On the evaluation's failed run, **Implement with Claude Code** for the
-   `count_issues_by` item, or start a Claude Code session in the sandbox
-   and ask for it:
+2. On the report, the `count_issues_by` finding has a **Draft PR** link:
+   it offers a coding agent, a checkout and verification against the
+   suite. Or start a Claude Code session in the sandbox and ask for it:
 
    > Add a count_issues_by tool to app/agent_tools/issue_tools.rb: it takes
    > group_by (status, priority, component or assignee_id) and an optional

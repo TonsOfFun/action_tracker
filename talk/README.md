@@ -29,6 +29,7 @@ differ slightly.
 
 - `[Your name]` on the cover and `[Your name] · [where to find you]` on the
   last slide are placeholders.
+- The evaluation screenshots show the dashboard as of Active Agent 1.10.
 - The figures on "One small tool, measured" and "It looked right. It was
   wrong." come from rehearsal runs through OpenRouter, recorded in the
   repository README. Measure again on the day's models.
