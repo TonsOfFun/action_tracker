@@ -24,6 +24,8 @@ namespace :tracker do
       provider: provider,
       model: ActiveAgent.configuration[provider][:model],
       status: :active,
+      # Without a cap a request is priced at the model's maximum answer.
+      model_config: { "max_tokens" => 4_000 },
       instructions: Rails.root.join("docs/issue_agent_instructions.md").read,
       tools: ENV["WRITES"] ? reads + writes : reads
     )

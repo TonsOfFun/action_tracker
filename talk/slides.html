@@ -285,7 +285,7 @@ generation.prompt_later&#160;&#160;&#160;&#160; <span class="c"># later, through
 <p class="eyebrow">OBSERVE</p>
 <h2>Every generation leaves a trace</h2>
 <div class="cols">
-<img src="assets/trace.png" alt="A trace in the dashboard: a span waterfall with the prompt, the model call and a find_users tool call showing its input and output, then tokens and cost" style="width:1040px; height:585px; object-fit:contain; border-radius:16px; background:#FBF5EC;">
+<img src="assets/trace.png" alt="A trace in the dashboard: one question that took 22 seconds, 23.2K tokens and about ten cents, as a waterfall of 28 spans: the prompt, the model call, and count_issues called again and again with its input and output" style="width:1040px; height:585px; object-fit:contain; border-radius:16px; background:#FBF5EC;">
 <div class="col">
 <p><b>The prompt</b> as it was rendered.</p>
 <p><b>The model call</b>: model, tokens, cost, time.</p>
@@ -293,7 +293,7 @@ generation.prompt_later&#160;&#160;&#160;&#160; <span class="c"># later, through
 <p class="soft">One trace per message, grouped back into the conversation.</p>
 </div>
 </div>
-<aside>The question after any agent demo is: what did it actually do? A trace answers it. This is the Sentry crowd, so say it in their terms: spans, a waterfall, a root transaction per generation. The screenshot is a real run: 2.7 seconds, almost all of it the model, and 7,793 input tokens for a one-line question. Hold that number for the efficiency slide. The rows underneath are the evaluation judge, traced like any other agent.</aside>
+<aside>The question after any agent demo is: what did it actually do? A trace answers it. This is the Sentry crowd, so say it in their terms: spans, a waterfall, a root transaction per generation. The screenshot is a real run of one question, "Break down the open issues by component", on the 1.10 dashboard: 22 seconds, 23,200 tokens, about ten cents, 28 spans. Read down the waterfall: count_issues, count_issues, count_issues, one small question at a time. Nobody watching the chat panel would know. Hold this picture for the evaluation section; it is the wrong chart seen from the inside.</aside>
 </section>
 
 <section id="engine" data-transition="fade">
@@ -423,7 +423,7 @@ Close #19&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160
 </div>
 <div class="spacer"></div>
 <p class="lede">A judge model is an opinion. Rules and people are what you calibrate it against.</p>
-<aside>New in Active Agent 1.10, and it answers the obvious objection to all of this: who checks the judge? In rehearsal the judge model was noisy. The same answer passed on one run and failed the next, once for adding a table column the instructions had not asked for. Three things keep it honest. Feedback from users, explicit or implied, ranks the traces worth a person's time. A reviewer's mark and annotation are recorded against the trace and the replay. And the judge itself is evaluated: how often it agrees with people, and how to reword a criterion where it does not. I have not shown these live; they need real feedback data to be worth looking at.</aside>
+<aside>New in Active Agent 1.10, and it answers the obvious objection to all of this: who checks the judge? In rehearsal the judge model was noisy. The same answer passed on one run and failed the next, once for adding a table column the instructions had not asked for. Three things keep it honest. Feedback from users, explicit or implied, ranks the traces worth a person's time. A reviewer's mark and annotation are recorded against the trace and the replay. And the judge itself is evaluated: how often it agrees with people, and how to reword a criterion where it does not. On the Traces page the Needs attention panel sits above the list. The other two I have not shown live; they need real feedback data to be worth looking at.</aside>
 </section>
 
 <section id="efficiency" data-transition="fade">

@@ -64,15 +64,15 @@ those runs.
 2. Show `app/agent_tools/issue_tools.rb`: one model, the columns an agent may
    filter on and read back, and one hand-written `search_issues`.
 3. Open **Agents ↗**, then **New Agent**.
-   - Name: `Issue Agent`. The chat panel looks for that name, and an agent
-     named after a model starts with that model's read tools.
+   - Name: `Issue Agent`. The chat panel looks for that name.
    - Provider and model: `claude-sonnet-4-6` on Anthropic, or
      `anthropic/claude-sonnet-4.6` on Openrouter. See "Choosing the model"
      below before changing it.
 4. **Configure.** The builder starts on the Terminal preset, so switch off
    **Terminal**, **Code** and the **GitHub** instructions. Switch on
    `find_issues`, `count_issues`, `get_issue`, `search_issues`, `find_users`,
-   `get_user` and **Generative UI**. Leave `create_issue`, `update_issue`
+   `get_user` and **Generative UI**. The agent gets exactly what you switch
+   on here and nothing else. Leave `create_issue`, `update_issue`
    and `add_comment` off: that is the point of part 3.
 5. Paste `docs/issue_agent_instructions.md` into **System Instructions**,
    continue, **Create Agent**.
@@ -241,13 +241,25 @@ and the issue description from list results, which took the tool schemas
 from 12,302 bytes to 8,569. It predates the Generative UI work and would
 need bringing up to date before use.
 
+## Credit and answer length
+
+With no cap on answer length, OpenRouter prices a request at the model's
+maximum (65,536 tokens for Claude Sonnet 4.6) and refuses it with a 402 if
+the account cannot afford that, whatever the key's own limit says. In
+rehearsal this stopped every answer when the balance fell under a dollar,
+and the chat panel showed only "The agent could not answer". Top the account
+up before the talk. `bin/rails tracker:agent` caps answers at 4,000 tokens;
+an agent built by hand in the dashboard has no cap unless you set one.
+
 ## Choosing the model
 
 Rehearsed through OpenRouter, five questions twice per model:
 
 - **Claude Sonnet 4.6** drew interface for every question that called for
   it, and always wrote a sentence. Five to eight seconds an answer. The
-  default here.
+  default here. It is not perfectly steady: on one later run the breakdown
+  question took 27 tool calls and 22 seconds and drew no chart, which makes
+  the same point as the wrong total but takes longer to watch.
 - **Claude Haiku 5.5** drew as reliably and answered in three to nine
   seconds, but without `count_issues_by` it took 25 or more tool calls on
   the breakdown question and drew no chart.

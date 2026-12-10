@@ -16,7 +16,7 @@ ROOT = __dir__
 ASSETS = {
   "eadbd4b154fde8e3c8114197d6834e8f" => "assets/mascot.png",
   "f87392555400addc728361223770445d" => "assets/tracker-interface.png",
-  "fc04ab2e028028e600158e058b6a762d" => "assets/trace.png",
+  "2b30b26d90f3e9d2631a6d1a778e0fca" => "assets/trace.png",
   "b75c0ef3ff6e4cb55f01767356f3f498" => "assets/evaluation-report.png",
   "36820e69a4a7c2268b63c9f16c9267a6" => "assets/scenario-page.png"
 }.freeze
