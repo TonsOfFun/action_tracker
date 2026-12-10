@@ -19,6 +19,13 @@ default: &default
     service: "OpenRouter"
     access_token: <%= ENV["OPENROUTER_API_KEY"] %>
     model: "anthropic/claude-sonnet-4.6"
+<% if ENV["OLLAMA_HOST"].present? %>
+  ollama:
+    service: "Ollama"
+    host: <%= ENV.fetch("OLLAMA_HOST").to_json %>
+    model: <%= ENV.fetch("TRACKER_LOCAL_MODEL", "qwen3:8b").to_json %>
+    reasoning_effort: none
+<% end %>
   openai:
     service: "OpenAI"
     access_token: <%= ENV["OPENAI_API_KEY"] %>

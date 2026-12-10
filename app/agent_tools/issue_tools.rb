@@ -18,6 +18,28 @@ class IssueTools < ActiveAgent::SchemaTools
     },
     required: [ "query" ]
 
+  GROUPINGS = %w[status priority component assignee_id].freeze
+
+  register_tool "count_issues_by",
+    description: "Count issues grouped by status, priority, component or assignee. Use it for any breakdown or " \
+                 "chart: do not tally rows from find_issues yourself. Returns each group's value and count, largest first.",
+    properties: {
+      group_by: { type: "string", enum: GROUPINGS },
+      status: { type: "string", enum: Issue::STATUSES, description: "Only count issues with this status" }
+    },
+    required: [ "group_by" ]
+
+  def self.count_issues_by(group_by:, actor: nil, status: nil)
+    return { error: "group_by must be one of #{GROUPINGS.join(", ")}" } unless GROUPINGS.include?(group_by.to_s)
+
+    scope = status.present? ? relation_for(actor).where(status: status) : relation_for(actor)
+    counts = scope.group(group_by).count
+    names = group_by.to_s == "assignee_id" ? User.where(id: counts.keys.compact).pluck(:id, :name).to_h : {}
+    groups = counts.map { |value, count| { value: names.fetch(value, value) || "none", count: count } }
+
+    { group_by: group_by, groups: groups.sort_by { |group| -group[:count] }, total: counts.values.sum }
+  end
+
   def self.search_issues(query:, actor: nil, include_closed: false)
     return { error: "query is required" } if query.to_s.strip.empty?
 

@@ -13,7 +13,7 @@ class Assistant
   UI_TOOL = "render_ui"
   UI_BLOCK_TYPES = %w[stat stats table list card callout progress chart choices code].freeze
 
-  Turn = Struct.new(:role, :content, :tools, :blocks, keyword_init: true)
+  Turn = Struct.new(:role, :content, :tools, :blocks, :run_id, :trace_id, keyword_init: true)
 
   class << self
     # The agent named TRACKER_AGENT (default "issue-agent", what the dashboard
@@ -51,9 +51,10 @@ class Assistant
       chat_runs(agent).select { |run| run.input_params["context_id"].to_i == id.to_i }.flat_map do |run|
         answer = run.output.presence || run.error_message.presence
         blocks = ui_blocks(run)
-        # A reply can be interface alone: a model sometimes draws and stops.
+        # A capped generation can finish with neither text nor interface.
+        answer ||= "The agent returned no visible answer." if blocks.empty?
         [ Turn.new(role: "user", content: run.input_prompt, tools: [], blocks: []),
-          (Turn.new(role: "assistant", content: answer, tools: tools_called(run) - [ UI_TOOL ], blocks: blocks) if answer || blocks.any?) ].compact
+          Turn.new(role: "assistant", run_id: run.id, trace_id: run.trace_id, content: answer, tools: tools_called(run) - [ UI_TOOL ], blocks: blocks) ]
       end
     end
 

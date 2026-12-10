@@ -51,6 +51,10 @@
     <% when "chart" %>
       <% data = Array(block["data"]).select { |row| row.is_a?(Hash) } %>
       <% series = Array(block["series"]).first %>
+      <% unless data.any? && data.all? { |row| row.key?(block["x"]) && Float(row[series], exception: false)&.finite? } %>
+        <p class="ui-callout ui-callout-warning">Chart unavailable. A data row is missing its label or numeric value.</p>
+        <% next %>
+      <% end %>
       <% largest = data.map { |row| row[series].to_f }.max %>
       <div class="ui-chart">
         <% if block["title"].present? %><p class="ui-title"><%= block["title"] %></p><% end %>
