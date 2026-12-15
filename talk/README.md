@@ -1,5 +1,9 @@
 # The talk: From agent traces to agent evals
 
+**Latest rehearsal** · [From RubyLLM traces to Rails tests](rubyllm/README.md) includes the editable [Keynote deck](rubyllm/SF-Ruby.key), an offline browser version, presenter notes and the RubyLLM demo.
+
+## Original walkthrough
+
 The slides for the SF Ruby meetup talk this app was built for (December 15,
 at Sentry). The demo they stage is the four-part runbook in the
 [repository README](../README.md).

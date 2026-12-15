@@ -1,0 +1,761 @@
+1
+00:00:00,391 --> 00:00:02,389
+Hi, I’m Justin Bowen.
+
+2
+00:00:02,657 --> 00:00:06,899
+I’ve got a small Rails app with
+nineteen open issues and a chat box.
+
+3
+00:00:07,167 --> 00:00:10,553
+I asked the chat to break
+those issues down by component.
+
+4
+00:00:10,821 --> 00:00:13,247
+I’d like you to review the answer with me.
+
+5
+00:00:14,591 --> 00:00:19,430
+If this chart came up in a pull request,
+what would you ask the author to test?
+
+6
+00:00:19,698 --> 00:00:21,112
+Take a second with it.
+
+7
+00:00:22,397 --> 00:00:24,952
+I’d start with the number
+at the top of the tracker.
+
+8
+00:00:25,220 --> 00:00:27,322
+We’ve got nineteen open issues.
+
+9
+00:00:27,590 --> 00:00:32,247
+Five for checkout, four for auth,
+and four more bars with two each.
+
+10
+00:00:32,515 --> 00:00:33,682
+That’s seventeen.
+
+11
+00:00:33,951 --> 00:00:35,741
+Where did the other two go?
+
+12
+00:00:37,091 --> 00:00:39,862
+Let’s take the bug from
+the original Action
+
+13
+00:00:39,862 --> 00:00:42,954
+Tracker demo and rebuild
+that part with RubyLLM.
+
+14
+00:00:43,223 --> 00:00:45,674
+Suppose your app already has this call.
+
+15
+00:00:45,942 --> 00:00:49,086
+The controller has an authorized
+relation, the chat can
+
+16
+00:00:49,086 --> 00:00:52,286
+call a counting tool, and a
+Rails view draws the result.
+
+17
+00:00:52,554 --> 00:00:56,264
+If you already use RubyLLM,
+keep this code.
+
+18
+00:00:56,532 --> 00:00:59,905
+The change I want to make
+first lives in an initializer.
+
+19
+00:01:01,291 --> 00:01:03,354
+This is the first version of the tool.
+
+20
+00:01:03,622 --> 00:01:07,578
+It takes a component, runs a count,
+and returns an integer.
+
+21
+00:01:07,846 --> 00:01:10,337
+Ask it about checkout and you get five.
+
+22
+00:01:10,605 --> 00:01:13,040
+You can write a perfectly
+good unit test for
+
+23
+00:01:13,040 --> 00:01:15,197
+that and still end up with a bad chart.
+
+24
+00:01:15,465 --> 00:01:16,555
+Look at the input.
+
+25
+00:01:16,823 --> 00:01:19,223
+Who decides which names to ask about?
+
+26
+00:01:20,691 --> 00:01:22,144
+Quick show of hands.
+
+27
+00:01:22,412 --> 00:01:25,253
+Who’s already sending
+traces out of a Rails app?
+
+28
+00:01:26,538 --> 00:01:29,457
+If that’s you, this is
+the line I’d start with.
+
+29
+00:01:29,725 --> 00:01:32,475
+RubyLLM ships the instrumentation.
+
+30
+00:01:32,743 --> 00:01:35,234
+It uses your existing tracer provider.
+
+31
+00:01:35,502 --> 00:01:39,251
+Leave the provider, the prompts
+and the tool definitions alone.
+
+32
+00:01:39,519 --> 00:01:42,422
+Make one request,
+then look for a chat span
+
+33
+00:01:42,422 --> 00:01:45,460
+and a tool span under
+the request’s trace ID.
+
+34
+00:01:46,891 --> 00:01:50,731
+For a fresh Rails app, these are
+the gems and the initializer.
+
+35
+00:01:50,999 --> 00:01:53,139
+The SDK manages spans.
+
+36
+00:01:53,407 --> 00:01:57,468
+The exporter speaks OTLP,
+the protocol for sending them.
+
+37
+00:01:57,736 --> 00:02:00,758
+I’ll call the service tracker
+so we can find it later.
+
+38
+00:02:01,027 --> 00:02:05,398
+That last line turns on RubyLLM’s
+built-in instrumentation.
+
+39
+00:02:05,666 --> 00:02:07,807
+Now, where should the traces go?
+
+40
+00:02:09,191 --> 00:02:11,863
+The model still goes to the same provider.
+
+41
+00:02:12,131 --> 00:02:15,374
+We’re choosing where
+OpenTelemetry sends traces.
+
+42
+00:02:15,643 --> 00:02:18,328
+I’ll use the hosted ActiveAgents service.
+
+43
+00:02:18,596 --> 00:02:21,930
+The host is api dot active agents dot A I.
+
+44
+00:02:22,198 --> 00:02:25,207
+The path is slash V one slash traces.
+
+45
+00:02:25,476 --> 00:02:29,017
+The traces endpoint setting
+takes that entire URL.
+
+46
+00:02:29,285 --> 00:02:33,345
+If you host the dashboard in Rails,
+the path follows the engine mount.
+
+47
+00:02:33,614 --> 00:02:36,390
+You can see how the URL changes here.
+
+48
+00:02:36,658 --> 00:02:38,539
+Let’s switch back to hosted.
+
+49
+00:02:40,491 --> 00:02:45,628
+In the ActiveAgents workspace,
+open Settings, then API Keys.
+
+50
+00:02:45,896 --> 00:02:48,516
+I keep that key in the app’s secret store.
+
+51
+00:02:48,785 --> 00:02:51,626
+Here the shell puts it into
+the authorization header.
+
+52
+00:02:51,894 --> 00:02:56,239
+The Ruby exporter decodes percent
+twenty into the space after Bearer.
+
+53
+00:02:56,507 --> 00:02:58,972
+These settings apply to the whole process.
+
+54
+00:02:59,240 --> 00:03:03,742
+If you already have a collector,
+you can route traces from there instead.
+
+55
+00:03:04,010 --> 00:03:06,812
+I’ll restart the demo app
+with these settings.
+
+56
+00:03:08,191 --> 00:03:10,669
+Here’s how I’ll check
+that the trace got there.
+
+57
+00:03:10,937 --> 00:03:14,024
+A chat turn can make
+several model requests.
+
+58
+00:03:14,292 --> 00:03:17,393
+In Rails I can use the
+current request span.
+
+59
+00:03:17,661 --> 00:03:20,318
+This little script runs outside a request,
+
+60
+00:03:20,318 --> 00:03:24,303
+so I’ll open a span around the
+question and print its trace ID.
+
+61
+00:03:24,571 --> 00:03:27,606
+Now I have a value I can look
+for on the receiving end.
+
+62
+00:03:28,991 --> 00:03:31,274
+Here’s the output from the local demo.
+
+63
+00:03:31,542 --> 00:03:35,136
+I used scripted model
+replies so we can repeat it.
+
+64
+00:03:35,404 --> 00:03:38,608
+The Ruby exporter sent a
+request to the traces path.
+
+65
+00:03:38,876 --> 00:03:41,855
+The receiver checked the
+header and the ActiveAgents
+
+66
+00:03:41,855 --> 00:03:44,376
+decoder found eight spans
+with that same ID.
+
+67
+00:03:44,644 --> 00:03:48,084
+On the hosted service,
+open Traces in the workspace,
+
+68
+00:03:48,084 --> 00:03:51,260
+find the latest tracker
+run and compare that ID.
+
+69
+00:03:51,528 --> 00:03:54,538
+That’s the check I’d do
+before debugging the model.
+
+70
+00:03:56,491 --> 00:03:59,371
+Two model calls and six
+calls to the same tool.
+
+71
+00:03:59,639 --> 00:04:01,922
+A span is one timed operation.
+
+72
+00:04:02,190 --> 00:04:06,458
+Open one of the tool spans and
+we can see its name and call ID.
+
+73
+00:04:06,726 --> 00:04:11,539
+RubyLLM also reports token usage
+when the provider supplies it.
+
+74
+00:04:11,807 --> 00:04:15,737
+Even with the text switched off,
+I can see the repeated counts.
+
+75
+00:04:16,006 --> 00:04:18,847
+I still can’t tell which
+two tickets are missing.
+
+76
+00:04:20,191 --> 00:04:23,927
+On the demo database, I can
+choose to include content.
+
+77
+00:04:24,195 --> 00:04:26,543
+That lets me inspect the arguments.
+
+78
+00:04:26,811 --> 00:04:30,764
+In a real app those same fields
+could include support tickets,
+
+79
+00:04:30,764 --> 00:04:34,270
+private messages, or a tool
+result the user never sees.
+
+80
+00:04:34,538 --> 00:04:39,208
+I’d keep the default and reproduce the
+problem on a small, scrubbed fixture.
+
+81
+00:04:39,476 --> 00:04:43,031
+I’d also review what my other
+instrumentation records.
+
+82
+00:04:44,491 --> 00:04:46,346
+Here are the two rows we missed.
+
+83
+00:04:46,614 --> 00:04:49,325
+Issue nineteen is a pricing page typo.
+
+84
+00:04:49,594 --> 00:04:51,903
+Issue twenty one is a dark mode bug.
+
+85
+00:04:52,171 --> 00:04:53,650
+Neither has a component.
+
+86
+00:04:53,918 --> 00:04:56,966
+We made the model responsible
+for discovering every
+
+87
+00:04:56,966 --> 00:04:59,716
+group by name, including
+a group with no name.
+
+88
+00:04:59,984 --> 00:05:03,928
+That’s a lot to ask when the
+database already knows the answer.
+
+89
+00:05:05,291 --> 00:05:07,535
+This is the change in responsibility.
+
+90
+00:05:07,803 --> 00:05:10,424
+The old approach started
+with a list of names.
+
+91
+00:05:10,692 --> 00:05:13,662
+Now we ask the database
+which groups exist.
+
+92
+00:05:13,931 --> 00:05:16,759
+SQL gives us a group for null as well.
+
+93
+00:05:17,027 --> 00:05:18,830
+We label that group for the view.
+
+94
+00:05:19,098 --> 00:05:23,217
+In an app where people could create
+a component called No component,
+
+95
+00:05:23,217 --> 00:05:27,154
+I’d keep the null key distinct
+and label it only at display time.
+
+96
+00:05:28,591 --> 00:05:31,095
+I’ll register this tool in the same chat.
+
+97
+00:05:31,363 --> 00:05:33,879
+There’s no argument for
+the model to fill in.
+
+98
+00:05:34,148 --> 00:05:35,821
+Rails owns the scope.
+
+99
+00:05:36,089 --> 00:05:38,255
+The database does the arithmetic.
+
+100
+00:05:38,524 --> 00:05:42,395
+In the second local replay,
+the trace shows one tool call between
+
+101
+00:05:42,395 --> 00:05:45,970
+the two model calls, and the
+answer has all nineteen issues.
+
+102
+00:05:46,238 --> 00:05:50,415
+For a fixed report we can use that
+same query directly from Rails.
+
+103
+00:05:51,891 --> 00:05:54,965
+That’s the Rails test I’d
+want in the pull request.
+
+104
+00:05:55,234 --> 00:05:56,609
+Give it four records.
+
+105
+00:05:56,877 --> 00:05:58,900
+Three are open, one is closed.
+
+106
+00:05:59,169 --> 00:06:01,568
+Two of the open ones have no component.
+
+107
+00:06:01,837 --> 00:06:05,735
+The expected answer is a literal hash,
+which means I can tell whether
+
+108
+00:06:05,735 --> 00:06:09,464
+the query is wrong without running
+another copy of the same query.
+
+109
+00:06:09,732 --> 00:06:12,820
+We can run this on every
+commit without calling a model.
+
+110
+00:06:14,291 --> 00:06:16,626
+Now we replay the original question.
+
+111
+00:06:16,894 --> 00:06:19,683
+In the first example I
+hide the unlabeled group.
+
+112
+00:06:19,951 --> 00:06:21,793
+The total falls to seventeen.
+
+113
+00:06:22,061 --> 00:06:23,268
+Let’s restore it.
+
+114
+00:06:23,536 --> 00:06:26,636
+This time I’ll move a single
+issue from auth to billing.
+
+115
+00:06:26,905 --> 00:06:29,252
+The tool can still have run correctly.
+
+116
+00:06:29,521 --> 00:06:30,922
+We still have nineteen.
+
+117
+00:06:31,190 --> 00:06:34,095
+But auth should be four
+and billing should be two.
+
+118
+00:06:34,364 --> 00:06:38,177
+That’s why I want to inspect
+the data the user actually saw.
+
+119
+00:06:40,091 --> 00:06:41,881
+What do we save from the trace?
+
+120
+00:06:42,149 --> 00:06:43,875
+The question is useful.
+
+121
+00:06:44,143 --> 00:06:48,190
+The old sequence of tool calls
+is mostly useful for debugging.
+
+122
+00:06:48,458 --> 00:06:51,034
+If I insist on those six calls, I’ll fail
+
+123
+00:06:51,034 --> 00:06:53,673
+the new implementation for fixing the bug.
+
+124
+00:06:53,941 --> 00:06:57,003
+Here I want the exact pairs
+that reached the view.
+
+125
+00:06:57,271 --> 00:06:59,839
+I sort the rows so their order can change.
+
+126
+00:07:00,107 --> 00:07:02,053
+A duplicate still fails.
+
+127
+00:07:02,321 --> 00:07:04,721
+These two helper methods are app code.
+
+128
+00:07:04,989 --> 00:07:08,686
+The tracing library doesn’t
+know what a correct chart means.
+
+129
+00:07:10,091 --> 00:07:13,152
+These numbers are from the
+earlier Action Tracker build.
+
+130
+00:07:13,421 --> 00:07:16,495
+We ran the same question
+three times for each row.
+
+131
+00:07:16,763 --> 00:07:21,303
+Sonnet went from seventeen to nineteen
+issues and from seven tool calls to two.
+
+132
+00:07:21,571 --> 00:07:24,007
+Haiku went from drawing
+no chart to showing
+
+133
+00:07:24,007 --> 00:07:26,047
+all nineteen in about three seconds.
+
+134
+00:07:26,315 --> 00:07:29,493
+The original app counted
+rendering as a tool call.
+
+135
+00:07:29,761 --> 00:07:32,395
+This Rails version can render directly.
+
+136
+00:07:32,663 --> 00:07:34,648
+We’d need to measure it separately.
+
+137
+00:07:35,991 --> 00:07:39,043
+In a separate four-question
+evaluation, the estimated
+
+138
+00:07:39,043 --> 00:07:42,153
+cost was about twenty three
+cents including the judge.
+
+139
+00:07:42,421 --> 00:07:45,999
+One of those answers took
+roughly fifteen thousand input
+
+140
+00:07:45,999 --> 00:07:49,322
+tokens and five hundred
+and sixty six output tokens.
+
+141
+00:07:49,590 --> 00:07:51,173
+It was the failed chart.
+
+142
+00:07:51,441 --> 00:07:56,711
+To evaluate the RubyLLM version I’d keep
+the inputs fixed, collect provider
+
+143
+00:07:56,711 --> 00:08:01,559
+usage from each round, and compare
+costs only after checking results.
+
+144
+00:08:01,827 --> 00:08:04,564
+Fewer calls alone won’t
+tell me what we saved.
+
+145
+00:08:05,991 --> 00:08:09,143
+If you were running triage,
+where would you click next?
+
+146
+00:08:10,428 --> 00:08:12,672
+I’d click the two with no component.
+
+147
+00:08:12,940 --> 00:08:15,029
+We want to know who should pick them up.
+
+148
+00:08:15,297 --> 00:08:17,619
+The chart started as an answer in chat.
+
+149
+00:08:17,887 --> 00:08:21,169
+Now we have a specific interaction
+to try with the team.
+
+150
+00:08:21,437 --> 00:08:25,679
+The code on the right takes you to the
+original Action Tracker demo on GitHub.
+
+151
+00:08:26,991 --> 00:08:29,508
+Here’s an idea for the browser explorer.
+
+152
+00:08:29,776 --> 00:08:31,942
+It sees the existing issue filters
+
+153
+00:08:31,942 --> 00:08:34,809
+and proposes a question
+a teammate might ask.
+
+154
+00:08:35,077 --> 00:08:38,748
+A reviewer tries the generated
+chart and asks for this link.
+
+155
+00:08:39,016 --> 00:08:41,763
+The implementation can
+reuse the existing issue
+
+156
+00:08:41,763 --> 00:08:44,218
+list with a filter for an empty component.
+
+157
+00:08:44,486 --> 00:08:47,277
+I’d keep the question in
+the agent evaluation,
+
+158
+00:08:47,277 --> 00:08:50,492
+and cover the click with a
+regular Rails system test.
+
+159
+00:08:51,891 --> 00:08:55,393
+What’s the last answer in your app
+that you had to double-check?
+
+160
+00:08:56,902 --> 00:08:58,666
+That’s the one I’d start with.
+
+161
+00:08:58,934 --> 00:09:00,841
+Give your coding agent this prompt.
+
+162
+00:09:01,109 --> 00:09:04,833
+Ask it to use ActiveAgents
+evals to replay that question
+
+163
+00:09:04,833 --> 00:09:08,490
+on test data and show you
+the two answers side by side.
+
+164
+00:09:08,758 --> 00:09:11,353
+In our chart, I’d want to see every bar,
+
+165
+00:09:11,353 --> 00:09:14,272
+including those two issues
+with no component.
+
+166
+00:09:14,540 --> 00:09:16,343
+What would you look for in yours?

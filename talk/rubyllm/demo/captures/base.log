@@ -1,0 +1,16 @@
+Named counts     17 of 19   FAIL as expected
+Grouped count    19 of 19   PASS
+Wrong split      19 of 19   FAIL as expected
+Trace ID  c6680b8847226eabeca742e6d69b7d5b
+Replay caught the missing group (17 of 19)
+POST /v1/traces   Bearer header verified
+tracker   c6680b8847226eabeca742e6d69b7d5b
+chat gpt-4o-mini
+execute_tool count_issues
+execute_tool count_issues
+execute_tool count_issues
+execute_tool count_issues
+execute_tool count_issues
+execute_tool count_issues
+chat gpt-4o-mini
+PASS — 8 GenAI spans matched

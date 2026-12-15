@@ -1,0 +1,170 @@
+[
+  {
+    "id": 1,
+    "title": "Checkout returns 500 when a gift card covers the full total",
+    "component": "checkout",
+    "priority": "urgent",
+    "status": "open"
+  },
+  {
+    "id": 2,
+    "title": "Gift card orders crash on the payment step",
+    "component": "checkout",
+    "priority": "medium",
+    "status": "open"
+  },
+  {
+    "id": 3,
+    "title": "Customers charged twice after retrying a timed-out payment",
+    "component": "billing",
+    "priority": "urgent",
+    "status": "in_progress"
+  },
+  {
+    "id": 4,
+    "title": "Password reset email never arrives for some addresses",
+    "component": "auth",
+    "priority": "high",
+    "status": "open"
+  },
+  {
+    "id": 5,
+    "title": "Reset password link not received",
+    "component": "auth",
+    "priority": "medium",
+    "status": "open"
+  },
+  {
+    "id": 6,
+    "title": "Search returns no results for queries with an apostrophe",
+    "component": "search",
+    "priority": "high",
+    "status": "open"
+  },
+  {
+    "id": 7,
+    "title": "Search results page is slow for one-letter queries",
+    "component": "search",
+    "priority": "low",
+    "status": "open"
+  },
+  {
+    "id": 8,
+    "title": "Order confirmation email shows the wrong currency symbol",
+    "component": "notifications",
+    "priority": "medium",
+    "status": "open"
+  },
+  {
+    "id": 9,
+    "title": "Push notification sent twice when an order ships",
+    "component": "notifications",
+    "priority": "low",
+    "status": "open"
+  },
+  {
+    "id": 10,
+    "title": "API returns 200 with an empty body when the rate limit is hit",
+    "component": "api",
+    "priority": "high",
+    "status": "open"
+  },
+  {
+    "id": 11,
+    "title": "Webhook signatures fail verification after secret rotation",
+    "component": "api",
+    "priority": "high",
+    "status": "in_progress"
+  },
+  {
+    "id": 12,
+    "title": "Invoice PDF total differs from the order total by one cent",
+    "component": "billing",
+    "priority": "medium",
+    "status": "open"
+  },
+  {
+    "id": 13,
+    "title": "Refund button stays disabled after a partial refund",
+    "component": "billing",
+    "priority": "medium",
+    "status": "open"
+  },
+  {
+    "id": 14,
+    "title": "Sign-in with a passkey loops back to the sign-in page",
+    "component": "auth",
+    "priority": "high",
+    "status": "open"
+  },
+  {
+    "id": 15,
+    "title": "Session expires in the middle of checkout",
+    "component": "auth",
+    "priority": "medium",
+    "status": "open"
+  },
+  {
+    "id": 16,
+    "title": "Promo code field accepts expired codes",
+    "component": "checkout",
+    "priority": "high",
+    "status": "open"
+  },
+  {
+    "id": 17,
+    "title": "Cart badge shows the wrong count after removing an item",
+    "component": "checkout",
+    "priority": "low",
+    "status": "open"
+  },
+  {
+    "id": 18,
+    "title": "Address autocomplete suggests addresses in the wrong country",
+    "component": "checkout",
+    "priority": "low",
+    "status": "open"
+  },
+  {
+    "id": 19,
+    "title": "Typo on the pricing page: \"anually\"",
+    "component": null,
+    "priority": "low",
+    "status": "open"
+  },
+  {
+    "id": 20,
+    "title": "Export to CSV times out for accounts with more than 50k orders",
+    "component": "api",
+    "priority": "medium",
+    "status": "open"
+  },
+  {
+    "id": 21,
+    "title": "Dark mode: order status labels are unreadable",
+    "component": null,
+    "priority": "low",
+    "status": "open"
+  },
+  {
+    "id": 22,
+    "title": "Email digest ignores the unsubscribe preference",
+    "component": "notifications",
+    "priority": "high",
+    "status": "resolved"
+  },
+  {
+    "id": 23,
+    "title": "Checkout button unresponsive on double tap",
+    "component": "checkout",
+    "priority": "medium",
+    "status": "closed"
+  },
+  {
+    "id": 24,
+    "title": "Search index misses products added in the last hour",
+    "component": "search",
+    "priority": "medium",
+    "status": "resolved"
+  }
+]

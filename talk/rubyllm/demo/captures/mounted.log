@@ -1,0 +1,11 @@
+Named counts     17 of 19   FAIL as expected
+Grouped count    19 of 19   PASS
+Wrong split      19 of 19   FAIL as expected
+Trace ID  3fcf0f8629150acc9eda7c66e13bd94f
+PASS — all chart values match
+POST /activeagents/api/traces   Bearer header verified
+tracker   3fcf0f8629150acc9eda7c66e13bd94f
+chat gpt-4o-mini
+execute_tool open_issues_by_component
+chat gpt-4o-mini
+PASS — 3 GenAI spans matched
