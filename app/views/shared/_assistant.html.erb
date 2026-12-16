@@ -1,6 +1,7 @@
+<% dashboard = local_assigns.fetch(:dashboard, false) %>
 <% agent = Assistant.agent %>
 <% if agent %>
-  <% content_for :body_class, "has-assistant" %>
+  <% content_for :body_class, "has-assistant" unless dashboard %>
   <% turns = Assistant.turns(agent, session) %>
   <aside class="assistant" data-controller="assistant">
     <header>
@@ -16,12 +17,16 @@
     <div class="assistant-log" data-assistant-target="log">
       <% if turns.empty? %>
         <div class="assistant-empty">
-          <p>Ask about the backlog, or ask for a change.</p>
-          <ul>
-            <li>What's urgent right now?</li>
-            <li>Is there already an issue about gift cards?</li>
-            <li>Who owns auth, and what's on their plate?</li>
-          </ul>
+          <% if dashboard %>
+            <p>Ask for a chart or a table, then explore the result.</p>
+          <% else %>
+            <p>Ask about the backlog, or ask for a change.</p>
+            <ul>
+              <li>What's urgent right now?</li>
+              <li>Is there already an issue about gift cards?</li>
+              <li>Who owns auth, and what's on their plate?</li>
+            </ul>
+          <% end %>
         </div>
       <% end %>
       <% turns.each do |turn| %>
@@ -31,13 +36,18 @@
           <% end %>
           <%= agent_reply(turn.content) if turn.content.present? %>
           <%= render "shared/ui_blocks", blocks: turn.blocks if turn.blocks.any? %>
+          <% if dashboard && turn.trace_id.present? %>
+            <p><%= link_to "Inspect trace for run ##{turn.run_id} ↗", "/activeagents/traces?trace=#{ERB::Util.url_encode(turn.trace_id)}",
+                           target: "_blank", rel: "noopener", data: { turbo: false } %></p>
+          <% end %>
         </div>
       <% end %>
     </div>
 
     <%= form_with url: assistant_messages_path, class: "assistant-form",
           data: { assistant_target: "form", action: "submit->assistant#sending" } do |form| %>
-      <%= form.text_area :message, rows: 2, required: true, placeholder: "Message #{agent.name}",
+      <%= form.text_area :message, rows: 2, required: true, aria: { label: "Message #{agent.name}" },
+            value: (local_assigns[:starter_prompt] if turns.empty?), placeholder: "Message #{agent.name}",
             data: { assistant_target: "input", action: "keydown->assistant#keydown" } %>
       <%= form.submit "Send", class: "button", data: { assistant_target: "send" } %>
     <% end %>

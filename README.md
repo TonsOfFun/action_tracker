@@ -241,6 +241,8 @@ and the issue description from list results, which took the tool schemas
 from 12,302 bytes to 8,569. It predates the Generative UI work and would
 need bringing up to date before use.
 
+For the optional dashboard finale after part 4, see the [rehearsal and stage cue](docs/spikes/generative-ui/README.md).
+
 ## Credit and answer length
 
 With no cap on answer length, OpenRouter prices a request at the model's

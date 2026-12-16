@@ -1,6 +1,7 @@
 Rails.application.routes.draw do
   mount ActionAgent::Engine => "/activeagents"
   root "issues#index"
+  resource :dashboard, only: :show
 
   resources :issues do
     resources :comments, only: :create

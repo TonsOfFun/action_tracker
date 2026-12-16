@@ -1,0 +1,9 @@
+<% content_for :title, "Triage dashboard · Action Tracker" %>
+<% content_for :full_page_assistant, "true" %>
+<section class="triage-dashboard">
+  <header class="page-head">
+    <h1>Triage dashboard</h1>
+    <%= link_to pluralize(@open_count, "open issue"), issues_path(status: "open"), class: "chip" %>
+  </header>
+  <%= render "shared/assistant", dashboard: true, starter_prompt: DashboardsController::PROMPT %>
+</section>

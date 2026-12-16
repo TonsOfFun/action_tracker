@@ -19,6 +19,7 @@ ActionAgent.configure do |config|
   # Coding sessions use this machine's own Claude Code login (`claude /login`),
   # so no key for them is stored in the dashboard.
   config.claude_code_auth = :local_login
+  config.codex_auth = :local_login if Rails.env.development? && ENV["TRACKER_CODEX_LOGIN"] == "1"
 
   # Connecting GitHub (Settings -> Integrations) needs an OAuth app; its id
   # and secret are read from GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET. Public

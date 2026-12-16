@@ -10,7 +10,7 @@
     <%= javascript_importmap_tags %>
   </head>
 
-  <% assistant = render("shared/assistant") %>
+  <% assistant = render("shared/assistant") unless content_for?(:full_page_assistant) %>
   <body class="<%= yield :body_class %>">
     <header class="topbar">
       <%= link_to root_path, class: "brand" do %>
@@ -18,6 +18,7 @@
       <% end %>
       <nav class="topnav">
         <%= link_to "Issues", issues_path %>
+        <%= link_to "Dashboard", dashboard_path %>
         <%= link_to "New issue", new_issue_path %>
         <%= render "shared/agent_nav" %>
       </nav>
