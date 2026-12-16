@@ -50,6 +50,6 @@ The check exits nonzero for missing UI, a missing group, an incorrect count, a m
 
 ## Scope and live risks
 
-The branch is `codex/generative-ui-finale`, based on `TonsOfFun/action_tracker` main at `2f20de6`. The milestone is the December 15 SF Ruby talk. No GitHub issue, milestone or PR was created.
+The branch is `codex/generative-ui-finale`, based on `TonsOfFun/action_tracker` main at `2f20de6`. [Pull request #1](https://github.com/TonsOfFun/action_tracker/pull/1) tracks the spike for the December 15 SF Ruby talk. There is no separate GitHub issue or milestone.
 
 A stale CLI login, venue network delay, model drift or a changed backlog can interrupt the live sequence. OpenRouter and Anthropic were unverified for this prompt. The local Qwen trials incurred no provider charge. The seven signed-in Codex turns used no API key and the dashboard estimated about $0.35 in model usage. The account’s actual attributable charge was unavailable. This spike checked recorded UI against SQL without a judge. It did not exercise the part 3 judge fix, sandbox, coding session or PR publication.
