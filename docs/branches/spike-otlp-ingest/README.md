@@ -1,5 +1,7 @@
 # Laravel Rust at SF Ruby, December 15
 
+[Pull request #2](https://github.com/TonsOfFun/action_tracker/pull/2) compares `spike/otlp-ingest` with `main`.
+
 **Show a 45-second recording in place of the optional Run Agents step at the end of Part 2.** Use the gift-card crash the audience has already seen. A Laravel Rust app asks a local model which component owns it. Open that request in the Rails dashboard, then check its recorded answer against the component on issue #1. Part 3 can pick up with the audience already knowing where an expectation comes from.
 
 ## What ran
