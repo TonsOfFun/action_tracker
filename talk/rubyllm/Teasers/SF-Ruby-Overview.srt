@@ -1,0 +1,55 @@
+1
+00:00:00,260 --> 00:00:04,492
+First, imagine asking the agent to assign
+issue five to Hana
+
+2
+00:00:04,492 --> 00:00:08,654
+Sato and mark it as urgent. How would you
+know it happened?
+
+3
+00:00:09,887 --> 00:00:13,821
+The trace shows one issue lookup and
+three searches for Hana.
+
+4
+00:00:13,821 --> 00:00:16,487
+Do you see a call that changes the issue?
+
+5
+00:00:17,720 --> 00:00:19,640
+That’s where the eval comes in.
+
+6
+00:00:20,853 --> 00:00:25,762
+We replayed the request with the same
+read-only tools. The agent had
+
+7
+00:00:25,762 --> 00:00:30,741
+no way to update the issue. It stayed
+unassigned, at medium priority.
+
+8
+00:00:31,953 --> 00:00:33,742
+Where did that test come from?
+
+9
+00:00:34,953 --> 00:00:39,272
+The browser sidecar explored Action
+Tracker and proposed seven tests.
+
+10
+00:00:39,272 --> 00:00:43,961
+It could see the agent, so it marked the
+assignment question as answerable.
+
+11
+00:00:44,111 --> 00:00:45,894
+The replay exposed the gap.
+
+12
+00:00:47,120 --> 00:00:51,152
+Now, what can go wrong when all we ask
+the agent to do is read?
